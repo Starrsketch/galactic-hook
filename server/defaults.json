@@ -1,0 +1,24 @@
+{
+  "owner": "Dessery",
+  "brand": "Galactic Hook",
+  "theme": {
+    "background": "#120c2e",
+    "backgroundAccent": "#3b1f6b",
+    "tile": "rgba(255, 255, 255, 0.07)",
+    "tileBorder": "rgba(255, 255, 255, 0.14)",
+    "text": "#f4efff",
+    "muted": "#b9a9e6",
+    "accent": "#ffd166",
+    "radius": 28,
+    "stars": true
+  },
+  "grid": { "columns": 12, "rows": 6, "gap": 20 },
+  "tiles": [
+    { "id": "clock", "type": "clock", "x": 1, "y": 1, "w": 4, "h": 2, "settings": { "hour12": true } },
+    { "id": "note", "type": "sticky", "x": 1, "y": 3, "w": 4, "h": 2,
+      "settings": { "text": "Welcome to your command center, Dessery." } },
+    { "id": "countdown", "type": "countdown", "x": 1, "y": 5, "w": 4, "h": 2,
+      "settings": { "label": "Christmas", "date": "2026-12-25" } },
+    { "id": "photos", "type": "photos", "x": 5, "y": 1, "w": 8, "h": 6, "settings": { "seconds": 20 } }
+  ]
+}
