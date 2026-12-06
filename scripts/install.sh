@@ -9,6 +9,10 @@ DATA_DIR="$HOME/galactic-hook-data"
 echo "==> Installing what the command center needs"
 sudo apt-get update -y
 sudo apt-get install -y python3-flask curl git
+if ! command -v chromium >/dev/null && ! command -v chromium-browser >/dev/null; then
+  echo "==> Installing the Chromium browser that shows the screen"
+  sudo apt-get install -y chromium || sudo apt-get install -y chromium-browser
+fi
 
 echo "==> Creating the folder for her settings and photos"
 mkdir -p "$DATA_DIR/photos"
