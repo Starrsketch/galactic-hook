@@ -33,6 +33,7 @@
     var map = { "--bg": t.background, "--bg2": t.backgroundAccent, "--tile": t.tile,
       "--tile-border": t.tileBorder, "--text": t.text, "--muted": t.muted, "--accent": t.accent, "--accent2": t.accent2 || t.accent };
     Object.keys(map).forEach(function (k) { if (map[k]) r.setProperty(k, map[k]); });
+    r.setProperty("--font", '"' + (t.font || "Poppins").replace(/"/g, "") + '"');
     if (t.radius != null) r.setProperty("--radius", t.radius + "px");
     if (g.gap != null) r.setProperty("--gap", g.gap + "px");
     r.setProperty("--cols", g.columns || 12);
@@ -93,6 +94,7 @@
         e.appendChild(el("span", "", "Add them from your phone once the app is ready"));
         tile.appendChild(e); return;
       }
+      if (s.fit === "contain") tile.classList.add("contain");
       var a = el("img"), b = el("img"), i = 0, front = a;
       tile.appendChild(a); tile.appendChild(b);
       function show() {
@@ -131,5 +133,5 @@
   }
 
   refresh();
-  setInterval(refresh, 5000);
+  setInterval(refresh, 2000);
 })();

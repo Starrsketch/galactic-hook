@@ -1,0 +1,10 @@
+@font-face { font-family: "Poppins"; font-weight: 400; src: url("/web/fonts/poppins-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 600; src: url("/web/fonts/poppins-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 700; src: url("/web/fonts/poppins-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 800; src: url("/web/fonts/poppins-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Fredoka"; font-weight: 400; src: url("/web/fonts/fredoka-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Fredoka"; font-weight: 600; src: url("/web/fonts/fredoka-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Fredoka"; font-weight: 700 800; src: url("/web/fonts/fredoka-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "DM Serif Display"; font-weight: 400 800; src: url("/web/fonts/dm-serif-display-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Caveat"; font-weight: 400 600; src: url("/web/fonts/caveat-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Caveat"; font-weight: 700 800; src: url("/web/fonts/caveat-latin-700-normal.woff2") format("woff2"); }

@@ -11,11 +11,12 @@
     "accent": "#f28c38",
     "radius": 28,
     "stars": true,
-    "accent2": "#7fd4ca"
+    "accent2": "#7fd4ca",
+    "font": "Poppins"
   },
   "grid": {
     "columns": 12,
-    "rows": 6,
+    "rows": 12,
     "gap": 20
   },
   "tiles": [
@@ -25,7 +26,7 @@
       "x": 1,
       "y": 1,
       "w": 4,
-      "h": 2,
+      "h": 4,
       "settings": {
         "hour12": true
       }
@@ -34,9 +35,9 @@
       "id": "note",
       "type": "sticky",
       "x": 1,
-      "y": 3,
+      "y": 5,
       "w": 4,
-      "h": 2,
+      "h": 4,
       "settings": {
         "text": "Welcome to your command center, Dessery."
       }
@@ -45,9 +46,9 @@
       "id": "countdown",
       "type": "countdown",
       "x": 1,
-      "y": 5,
+      "y": 9,
       "w": 4,
-      "h": 2,
+      "h": 4,
       "settings": {
         "label": "Christmas",
         "date": "2026-12-25"
@@ -59,11 +60,13 @@
       "x": 5,
       "y": 1,
       "w": 8,
-      "h": 6,
+      "h": 12,
       "settings": {
-        "seconds": 20
+        "seconds": 20,
+        "fit": "cover"
       }
     }
   ],
-  "logo": "/web/brand/logo.png"
+  "logo": "/web/brand/logo.png",
+  "layout": "photos-right"
 }

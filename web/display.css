@@ -7,7 +7,7 @@
 html, body { height: 100%; overflow: hidden; cursor: none; }
 body {
   color: var(--text);
-  font-family: "Nunito", "Quicksand", "Poppins", "Noto Sans", "DejaVu Sans", system-ui, sans-serif;
+  font-family: var(--font, "Poppins"), "Poppins", "Noto Sans", "DejaVu Sans", system-ui, sans-serif;
   background:
     radial-gradient(ellipse at 85% 110%, var(--bg2) 0%, transparent 55%),
     radial-gradient(ellipse at 0% -10%, var(--bg2) 0%, transparent 45%),
@@ -52,6 +52,11 @@ body {
 .photos .empty span { font-size: 3.6cqmin; color: var(--muted); }
 
 .clock .pad { padding-right: 46cqmin; }
-.clock .logo { position: absolute; right: 7cqmin; top: 50%; transform: translateY(-50%); width: 38cqmin; height: 38cqmin; border-radius: 50%; object-fit: contain; }
+.clock .logo { position: absolute; right: 7cqmin; top: 50%; transform: translateY(-50%); width: 38cqmin; height: 38cqmin; border-radius: 50%; object-fit: cover; }
 .clock.nologo .pad { padding-right: 9cqmin; }
 .clock .time { font-size: 34cqmin; }
+.photos.contain img { object-fit: contain; }
+@container (max-aspect-ratio: 16 / 10) {
+  .clock .logo { display: none; }
+  .clock .pad { padding-right: 9cqmin; }
+}
