@@ -459,6 +459,21 @@
     });
   });
   window.addEventListener("resize", fitPreview); fitPreview();
+  // "Tell the screen": send a typed or dictated request to the assistant on the Pi.
+  $("ask").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var box = $("askText"), said = box.value.trim();
+    if (!said) return;
+    status("Thinking…");
+    fetch("/api/command", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: said }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        box.value = ""; status(j.reply || "Done.");
+        if (j.changed) { cfg = null; picked = null; return reload().then(function () { renderTiles(); renderLook(); renderScenes(); status(j.reply); }); }
+      })
+      .catch(function () { status("Can't reach the screen. Are you on home Wi-Fi?"); });
+  });
+
   // Coming back to the app later: pick up anything a scheduled scene changed.
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState !== "visible" || dirty) return;

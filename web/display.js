@@ -23,6 +23,20 @@
   }
   setInterval(quietTick, 15000);
 
+  // A banner that shows what the assistant heard and did, for a few seconds.
+  var lastSaid = 0, saidTimer = null;
+  function showSaid(v) {
+    if (!v || !v.at || v.at === lastSaid) return;
+    var fresh = lastSaid !== 0 || Date.now() / 1000 - v.at < 15;
+    lastSaid = v.at;
+    if (!fresh || isPreview) return;
+    var box = document.getElementById("said");
+    box.firstChild.textContent = "\u201c" + (v.heard || "") + "\u201d";
+    box.lastChild.textContent = v.reply || "";
+    box.classList.add("on");
+    clearTimeout(saidTimer); saidTimer = setTimeout(function () { box.classList.remove("on"); }, 9000);
+  }
+
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -271,6 +285,9 @@
     fetch("/api/state", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (state) {
       if (firstVersion === null) firstVersion = state.version;
       else if (state.version !== firstVersion) { location.reload(); return; }
+      var voice = (state.sync || {}).voice;
+      showSaid(voice);
+      if (state.sync) delete state.sync.voice;  // the banner should not redraw the tiles
       var key = JSON.stringify([state.config, state.photos, state.sync]);
       if (key !== lastState) {
         lastState = key;

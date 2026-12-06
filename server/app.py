@@ -17,6 +17,8 @@ from pathlib import Path
 
 from flask import Flask, abort, jsonify, redirect, request, send_from_directory
 
+import brain
+
 CODE_DIR = Path(__file__).resolve().parent.parent
 WEB_DIR = CODE_DIR / "web"
 DEFAULTS = CODE_DIR / "server" / "defaults.json"
@@ -249,6 +251,25 @@ def weather():
         return jsonify(error="unavailable"), 503
     WEATHER_CACHE[key] = (time.time(), data)
     return jsonify(data)
+
+
+COMMAND_LOCK = threading.Lock()
+
+
+@app.post("/api/command")
+def command():
+    """A typed or spoken request for the assistant."""
+    text = str(incoming().get("text") or incoming().get("items") or "").strip()
+    if not text:
+        abort(400)
+    with COMMAND_LOCK:
+        cfg, sync = load_config(), load_sync()
+        reply, changed = brain.run(text, cfg, sync, DATA_DIR, WEB_DIR)
+        if changed:
+            save_config(cfg)
+        sync["voice"] = {"heard": text[:200], "reply": reply, "at": int(time.time())}
+        save_sync(sync)
+    return jsonify(reply=reply, changed=changed)
 
 
 @app.post("/api/logo")

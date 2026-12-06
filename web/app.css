@@ -63,3 +63,7 @@ input[type=time] { width: 100%; font: inherit; color: var(--text); background: v
 .scene:first-of-type { border-top: 0; padding-top: 0; }
 .scene b { display: block; margin-bottom: 8px; }
 .scene button { min-height: 40px; padding: 8px 10px; font-size: 14px; }
+
+#ask { display: flex; gap: 8px; padding: 12px 16px 0; }
+#ask input { flex: 1; min-width: 0; }
+#ask button { flex: none; padding: 12px 16px; }
