@@ -31,7 +31,7 @@
   function applyTheme(cfg) {
     var t = cfg.theme || {}, g = cfg.grid || {}, r = document.documentElement.style;
     var map = { "--bg": t.background, "--bg2": t.backgroundAccent, "--tile": t.tile,
-      "--tile-border": t.tileBorder, "--text": t.text, "--muted": t.muted, "--accent": t.accent };
+      "--tile-border": t.tileBorder, "--text": t.text, "--muted": t.muted, "--accent": t.accent, "--accent2": t.accent2 || t.accent };
     Object.keys(map).forEach(function (k) { if (map[k]) r.setProperty(k, map[k]); });
     if (t.radius != null) r.setProperty("--radius", t.radius + "px");
     if (g.gap != null) r.setProperty("--gap", g.gap + "px");
@@ -46,6 +46,11 @@
       pad.appendChild(el("div", "kicker", cfg.brand || "Galactic Hook"));
       var time = el("div", "time"), date = el("div", "date");
       pad.appendChild(time); pad.appendChild(date); tile.appendChild(pad);
+      if (cfg.logo) {
+        var logo = el("img", "logo"); logo.alt = ""; logo.src = cfg.logo;
+        logo.onerror = function () { logo.remove(); tile.classList.add("nologo"); };
+        tile.appendChild(logo);
+      } else { tile.classList.add("nologo"); }
       function tick() {
         var now = new Date();
         var parts = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", hour12: s.hour12 !== false }).formatToParts(now);

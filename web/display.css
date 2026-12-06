@@ -1,7 +1,7 @@
 :root {
-  --bg: #120c2e; --bg2: #3b1f6b; --tile: rgba(255,255,255,.07);
-  --tile-border: rgba(255,255,255,.14); --text: #f4efff; --muted: #b9a9e6;
-  --accent: #ffd166; --radius: 28px; --gap: 20px; --cols: 12; --rows: 6;
+  --bg: #0e2229; --bg2: #1d5560; --tile: rgba(255,255,255,.06);
+  --tile-border: rgba(127,212,202,.22); --text: #f7efe2; --muted: #a8c8c5;
+  --accent: #f28c38; --accent2: #7fd4ca; --radius: 28px; --gap: 20px; --cols: 12; --rows: 6;
 }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; cursor: none; }
@@ -28,7 +28,7 @@ body {
   background: var(--tile); border: 1px solid var(--tile-border); border-radius: var(--radius);
 }
 .pad { position: absolute; inset: 0; padding: 9cqmin; display: flex; flex-direction: column; justify-content: center; }
-.kicker { font-size: 6.5cqmin; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+.kicker { font-size: 6.5cqmin; letter-spacing: .22em; text-transform: uppercase; color: var(--accent2); font-weight: 700; }
 .small { font-size: 8cqmin; color: var(--muted); }
 
 .clock .time { font-size: 38cqmin; font-weight: 800; line-height: 1; margin: 3cqmin 0; white-space: nowrap; }
@@ -45,8 +45,13 @@ body {
 .photos img.on { opacity: 1; }
 .photos .empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 5cqmin; }
 .planet { width: 34cqmin; height: 34cqmin; border-radius: 50%; position: relative;
-  background: radial-gradient(circle at 32% 30%, #ffe9a8, var(--accent) 45%, #c9873a 100%); }
+  background: radial-gradient(circle at 32% 30%, #c9f2ec, var(--accent2) 45%, #2f8f88 100%); }
 .planet::after { content: ""; position: absolute; left: -32%; right: -32%; top: 42%; height: 16%;
-  border-radius: 50%; border: .9cqmin solid var(--muted); transform: rotate(-18deg); }
+  border-radius: 50%; border: .9cqmin solid var(--accent); transform: rotate(-18deg); }
 .photos .empty b { font-size: 6cqmin; font-weight: 700; }
 .photos .empty span { font-size: 3.6cqmin; color: var(--muted); }
+
+.clock .pad { padding-right: 46cqmin; }
+.clock .logo { position: absolute; right: 7cqmin; top: 50%; transform: translateY(-50%); width: 38cqmin; height: 38cqmin; border-radius: 50%; object-fit: contain; }
+.clock.nologo .pad { padding-right: 9cqmin; }
+.clock .time { font-size: 34cqmin; }
