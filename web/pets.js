@@ -85,6 +85,10 @@
     var d = DOG, out = "";
     [-1, 1].forEach(function (s) {
       function X(v) { return hx + s * v; }
+      // Feathered fringe hanging under the ear.
+      out += shape("M " + X(40) + " " + (hy - 17) + " Q " + X(46) + " " + (hy - 9) + " " + X(43) + " " + (hy - 1) + " Q " + X(40) + " " + (hy - 7) + " " + X(37) + " " + (hy - 9) +
+        " Q " + X(39) + " " + (hy - 1) + " " + X(35) + " " + (hy + 6) + " Q " + X(32) + " " + (hy - 2) + " " + X(30) + " " + (hy - 5) +
+        " Q " + X(30) + " " + (hy + 3) + " " + X(26) + " " + (hy + 7) + " Q " + X(24) + " " + (hy) + " " + X(20) + " " + (hy - 5) + " Z", d.dark);
       // Triangular ear held out to the side, with the tip folded over.
       out += shape("M " + X(12) + " " + (hy - 18) + " L " + X(32) + " " + (hy - 27) + " Q " + X(42) + " " + (hy - 25) + " " + X(41) + " " + (hy - 15) +
         " L " + X(33) + " " + (hy - 16) + " Q " + X(28) + " " + (hy - 6) + " " + X(21) + " " + (hy - 4) + " Z", d.dark);
@@ -116,7 +120,7 @@
       out += '<ellipse cx="12" cy="-23" rx="46" ry="23" fill="' + d.fur + '"/>';
       out += '<ellipse cx="-24" cy="-30" rx="25" ry="21" fill="' + d.fur + '"/>';
       out += '<rect x="-50" y="-11" width="24" height="10" rx="5" fill="' + d.tan + '"/><rect x="-28" y="-9" width="24" height="10" rx="5" fill="' + d.tan + '"/>';
-      out += shape("M -36 -38 C -46 -30, -44 -16, -34 -10 Q -26 -5 -18 -10 C -8 -16, -6 -30, -16 -38 Z", WHITE);
+      out += shape("M -36 -40 Q -46 -34 -45 -26 Q -42 -28 -40 -26 Q -45 -20 -42 -13 Q -39 -17 -36 -16 Q -37 -9 -32 -5 Q -30 -10 -27 -11 Q -25 -6 -21 -4 Q -19 -10 -17 -12 Q -13 -10 -10 -14 Q -11 -19 -12 -21 Q -6 -25 -8 -32 Q -12 -32 -13 -34 L -16 -40 Z", WHITE);
       out += '<ellipse cx="-50" cy="-6" rx="8" ry="5.5" fill="' + WHITE + '"/><ellipse cx="-27" cy="-4" rx="8" ry="5.5" fill="' + WHITE + '"/>';
       out += dogFace(-26, o.closed ? -46 : -54, o) + "</g>";
       return out;
@@ -124,7 +128,8 @@
     // Big round body that narrows toward the neck.
     out += shape("M -37 -30 C -37 -60, -25 -82, 0 -82 C 25 -82, 37 -60, 37 -30 C 37 -8, 25 2, 0 2 C -25 2, -37 -8, -37 -30 Z", d.fur);
     out += '<ellipse cx="-14" cy="-11" rx="8" ry="8" fill="' + d.tan + '"/><ellipse cx="14" cy="-11" rx="8" ry="8" fill="' + d.tan + '"/>';
-    out += shape("M -12 -76 C -26 -66, -24 -36, -14 -22 Q -7 -12 0 -10 Q 7 -12 14 -22 C 24 -36, 26 -66, 12 -76 Z", WHITE);
+    out += shape("M -12 -76 C -24 -70, -27 -60, -25 -52 Q -31 -47 -30 -40 Q -27 -43 -24 -42 Q -29 -35 -27 -28 Q -24 -31 -21 -30 Q -24 -23 -21 -16 Q -18 -20 -15 -20 Q -13 -12 -9 -7 Q -7 -13 -5 -15 Q -3 -8 0 -3 " +
+      "Q 3 -8 5 -15 Q 7 -13 9 -7 Q 13 -12 15 -20 Q 18 -20 21 -16 Q 24 -23 21 -30 Q 24 -31 27 -28 Q 29 -35 24 -42 Q 27 -43 30 -40 Q 31 -47 25 -52 C 27 -60, 24 -70, 12 -76 Z", WHITE);
     out += '<ellipse cx="-14" cy="-4.5" rx="10" ry="6" fill="' + WHITE + '"/><ellipse cx="14" cy="-4.5" rx="10" ry="6" fill="' + WHITE + '"/>';
     out += dogFace(0, -94, o);
     return out;
