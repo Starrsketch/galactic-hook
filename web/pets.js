@@ -201,6 +201,59 @@
       out += put(425, G, 1.08, dog("sit", {})) + (n ? label(425, "Olive") : "");
       return out + put(532, G, 1.0, cat("josie", "sit", { delay: 3 })) + (n ? label(532, "Josie") : "");
     } }
+    ,
+    { id: "joyride", title: "Josie's joyride", draw: function (n) {
+      var j = CATS.josie, pink = "#f48fb1", rose = "#e26d96", scarf = "#2fa69a", hx = 302, hy = 214, out = "", i;
+      // Sky, sun, hills and road replace the living room.
+      out += '<rect x="-3000" y="-3000" width="6600" height="' + (3000 + G - 18) + '" fill="#c9ece6"/>';
+      out += '<circle cx="505" cy="92" r="34" fill="#f9c66b"/>';
+      out += '<g class="pa-cloud">';
+      [[380, 78], [820, 118], [1260, 70]].forEach(function (c) {
+        out += '<ellipse cx="' + c[0] + '" cy="' + c[1] + '" rx="42" ry="15" fill="#fff"/><ellipse cx="' + (c[0] - 20) + '" cy="' + (c[1] - 10) + '" rx="22" ry="14" fill="#fff"/><ellipse cx="' + (c[0] + 16) + '" cy="' + (c[1] - 13) + '" rx="26" ry="17" fill="#fff"/>';
+      });
+      out += "</g>";
+      out += '<ellipse cx="110" cy="' + (G - 14) + '" rx="200" ry="54" fill="#8ed3c5"/><ellipse cx="480" cy="' + (G - 14) + '" rx="240" ry="40" fill="#a4dccf"/>';
+      out += '<rect x="-3000" y="' + (G - 18) + '" width="6600" height="3000" fill="#5d5866"/>';
+      out += '<g class="pa-road">';
+      for (i = -3; i < 14; i++) out += '<rect x="' + (i * 80) + '" y="' + (G + 14) + '" width="44" height="6" rx="3" fill="#f7efe2"/>';
+      out += "</g>";
+      [[104, 236], [90, 252], [106, 268]].forEach(function (l, k) {
+        out += '<rect class="pa-twinkle" style="animation-delay:' + (k * 0.3) + 's" x="' + (l[0] - 26) + '" y="' + l[1] + '" width="22" height="3.5" rx="1.75" fill="#fff"/>';
+      });
+      out += '<g transform="translate(300 309) scale(1.3) translate(-300 -309)"><g class="pa-drive">';
+      out += '<rect x="262" y="220" width="22" height="32" rx="8" fill="' + rose + '"/>';
+      out += '<ellipse cx="' + hx + '" cy="252" rx="22" ry="18" fill="' + j.fur + '"/>';
+      // Scarf tails streaming behind her.
+      out += '<g class="pa-flutter"><path d="M 292 235 Q 270 224 250 232 Q 236 237 224 228 L 221 240 Q 237 250 254 243 Q 272 237 291 246 Z" fill="' + scarf + '"/>' +
+        '<path d="M 292 241 Q 272 246 254 258 L 261 265 Q 276 254 293 249 Z" fill="#48bdb0"/></g>';
+      out += catFace(j, hx, hy, {});
+      // Sunglasses.
+      [-1, 1].forEach(function (s) {
+        var x = hx + s * 10.5, y = hy - 2;
+        out += '<path d="M ' + (x - 9) + " " + (y - 4) + " Q " + x + " " + (y - 8) + " " + (x + 9 + (s > 0 ? 3 : 0)) + " " + (y - 6 - (s > 0 ? 1 : 0)) + " Q " + (x + 10) + " " + (y + 6) + " " + x + " " + (y + 7) + " Q " + (x - 10 - (s < 0 ? 0 : 0)) + " " + (y + 6) + " " + (x - 9 - (s < 0 ? 3 : 0)) + " " + (y - 6 + (s < 0 ? -1 : 2)) + ' Z" fill="#2a2230" stroke="' + pink + '" stroke-width="1.8" stroke-linejoin="round"/>';
+        out += '<path d="M ' + (x - 4) + " " + (y - 2) + " L " + (x + 1) + " " + (y - 4) + '" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".65"/>';
+      });
+      out += '<path d="M ' + (hx - 2.5) + " " + (hy - 4) + " Q " + hx + " " + (hy - 6.5) + " " + (hx + 2.5) + " " + (hy - 4) + '" fill="none" stroke="' + pink + '" stroke-width="1.8" stroke-linecap="round"/>';
+      // Scarf around her neck, with a knot.
+      out += '<ellipse cx="' + hx + '" cy="239" rx="17" ry="6.5" fill="' + scarf + '"/>';
+      [-9, -1, 7].forEach(function (dx) { out += '<circle cx="' + (hx + dx) + '" cy="239" r="1.5" fill="#fff"/>'; });
+      out += '<circle cx="290" cy="240" r="5" fill="#48bdb0"/>';
+      // Steering wheel and paw.
+      out += '<circle cx="336" cy="241" r="11" fill="none" stroke="#3a2e33" stroke-width="3.5"/><ellipse cx="327" cy="240" rx="6.5" ry="4.8" fill="' + j.fur + '"/>';
+      // The convertible.
+      out += '<path d="M 168 284 L 166 260 Q 168 248 184 246 L 258 244 Q 262 253 300 253 Q 340 253 348 244 L 392 246 Q 424 250 432 268 L 434 284 Z" fill="' + pink + '"/>';
+      out += '<path d="M 262 254 L 262 281 M 340 254 L 340 281" stroke="' + rose + '" stroke-width="2"/><rect x="318" y="262" width="13" height="3.5" rx="1.75" fill="' + rose + '"/>';
+      out += '<path d="M 184 258 L 250 256" stroke="#ffc1d6" stroke-width="3" stroke-linecap="round"/>';
+      out += '<rect x="162" y="279" width="276" height="8" rx="4" fill="#fffaf2"/>';
+      out += '<ellipse cx="430" cy="264" rx="5" ry="7" fill="#fff3b8"/><rect x="165" y="257" width="5" height="11" rx="2" fill="#e0483e"/>';
+      out += '<path d="M 347 245 L 338 211 L 345 210 L 358 246 Z" fill="#e7f8ff" opacity=".8" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>';
+      [214, 386].forEach(function (cx) {
+        out += '<circle cx="' + cx + '" cy="286" r="23" fill="#2f2a33"/><g transform="translate(' + cx + ' 286)"><g class="pa-spin"><circle r="11.5" fill="#fffaf2"/>' +
+          '<path d="M -11 0 L 11 0 M 0 -11 L 0 11" stroke="' + pink + '" stroke-width="3"/><circle r="3.5" fill="' + pink + '"/></g></g>';
+      });
+      out += "</g></g>";
+      return out + (n ? '<text x="300" y="352" text-anchor="middle" font-size="15" font-weight="700" fill="#fffaf2">Josie</text>' : "");
+    } }
   ];
 
   function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); }
