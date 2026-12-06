@@ -13,7 +13,7 @@
       lid: true, cloudy: true, lanky: true },
     josie: { name: "Josie", fur: "#7f838c", ear: "#c9a7ab", eye: "#cfd45c", nose: "#4b4d57", line: "#44464f", whisk: "#ffffff", bib: true }
   };
-  var DOG = { name: "Olive", fur: "#7d4b36", dark: "#643a2a", tan: "#c58d5f", muzzle: "#f6e9d8", nose: "#8f5d50", eye: "#3b2317", line: "#5c3526" };
+  var DOG = { name: "Olive", fur: "#70402d", dark: "#55301f", tan: "#b9794a", nose: "#8a5547", eye: "#2c1a12", line: "#4a2a1c", lip: "#7c4a39" };
 
   function catFace(p, hx, hy, o) {
     var out = "", ey = hy - 2;
@@ -79,51 +79,54 @@
 
   function shape(d, fill) { return '<path d="' + d + '" fill="' + fill + '" stroke="' + fill + '" stroke-width="1.6" stroke-linejoin="round"/>'; }
 
+  // Olive: small wedge-shaped head, ears that stick out sideways and tip over,
+  // a neck ruff, a big round body and a wide white chest.
   function dogFace(hx, hy, o) {
     var d = DOG, out = "";
     [-1, 1].forEach(function (s) {
       function X(v) { return hx + s * v; }
-      // Smooth, upright ears that lean outward.
-      out += shape("M " + X(7) + " " + (hy - 17) + " Q " + X(18) + " " + (hy - 36) + " " + X(35) + " " + (hy - 33) + " Q " + X(40) + " " + (hy - 19) + " " + X(25) + " " + (hy - 5) + " Z", d.dark);
-      out += shape("M " + X(16) + " " + (hy - 19) + " Q " + X(22) + " " + (hy - 29) + " " + X(31) + " " + (hy - 28) + " Q " + X(33) + " " + (hy - 20) + " " + X(24) + " " + (hy - 11) + " Z", "#a9715c");
+      // Triangular ear held out to the side, with the tip folded over.
+      out += shape("M " + X(12) + " " + (hy - 18) + " L " + X(32) + " " + (hy - 27) + " Q " + X(42) + " " + (hy - 25) + " " + X(41) + " " + (hy - 15) +
+        " L " + X(33) + " " + (hy - 16) + " Q " + X(28) + " " + (hy - 6) + " " + X(21) + " " + (hy - 4) + " Z", d.dark);
+      out += shape("M " + X(32) + " " + (hy - 27) + " Q " + X(42) + " " + (hy - 25) + " " + X(41) + " " + (hy - 15) + " L " + X(33) + " " + (hy - 16) + " Z", "#452617");
     });
-    out += '<ellipse cx="' + hx + '" cy="' + hy + '" rx="27" ry="23" fill="' + d.fur + '"/>';
+    out += '<ellipse cx="' + hx + '" cy="' + hy + '" rx="26" ry="21" fill="' + d.fur + '"/>';
     [-1, 1].forEach(function (s) {
-      out += '<ellipse cx="' + (hx + s * 16) + '" cy="' + (hy + 9) + '" rx="8" ry="6" fill="' + d.tan + '"/>';
-      out += '<ellipse cx="' + (hx + s * 11) + '" cy="' + (hy - 11.5) + '" rx="4" ry="2.4" fill="' + d.tan + '"/>';
+      out += '<ellipse cx="' + (hx + s * 11.5) + '" cy="' + (hy - 11) + '" rx="3.8" ry="2.2" fill="' + d.tan + '" transform="rotate(' + (s * -12) + " " + (hx + s * 11.5) + " " + (hy - 11) + ')"/>';
     });
-    out += '<path d="M ' + hx + " " + (hy - 17) + " C " + (hx - 2.5) + " " + (hy - 8) + ", " + (hx - 3) + " " + (hy - 2) + ", " + hx + " " + (hy + 2) + " C " + (hx + 3) + " " + (hy - 2) + ", " + (hx + 2.5) + " " + (hy - 8) + ", " + hx + " " + (hy - 17) + ' Z" fill="' + d.muzzle + '"/>';
-    out += '<ellipse cx="' + hx + '" cy="' + (hy + 10) + '" rx="13" ry="10" fill="' + d.muzzle + '"/>';
+    out += '<ellipse cx="' + hx + '" cy="' + (hy + 11) + '" rx="14.5" ry="11" fill="' + d.tan + '"/>';
+    out += '<ellipse cx="' + hx + '" cy="' + (hy + 18) + '" rx="8" ry="5" fill="' + WHITE + '"/>';
+    out += '<path d="M ' + hx + " " + (hy - 17) + " C " + (hx - 1.2) + " " + (hy - 8) + ", " + (hx - 2.6) + " " + (hy + 1) + ", " + (hx - 2.8) + " " + (hy + 8) + " L " + (hx + 2.8) + " " + (hy + 8) +
+      " C " + (hx + 2.6) + " " + (hy + 1) + ", " + (hx + 1.2) + " " + (hy - 8) + ", " + hx + " " + (hy - 17) + ' Z" fill="' + WHITE + '"/>';
     [-1, 1].forEach(function (s) {
-      var x = hx + s * 11, y = hy - 3;
-      if (o.closed) out += '<path d="M ' + (x - 5) + " " + y + " Q " + x + " " + (y + 5) + " " + (x + 5) + " " + y + '" fill="none" stroke="' + d.eye + '" stroke-width="2.2" stroke-linecap="round"/>';
-      else out += '<g class="pa-blink" style="animation-delay:' + (o.delay || 0) + 's"><circle cx="' + x + '" cy="' + y + '" r="4.8" fill="' + d.eye + '"/><circle cx="' + (x + 1.6) + '" cy="' + (y - 1.8) + '" r="1.5" fill="#fff"/></g>';
+      var x = hx + s * 11.5, y = hy - 2;
+      if (o.closed) out += '<path d="M ' + (x - 4.5) + " " + y + " Q " + x + " " + (y + 4.5) + " " + (x + 4.5) + " " + y + '" fill="none" stroke="' + d.eye + '" stroke-width="2" stroke-linecap="round"/>';
+      else out += '<g class="pa-blink" style="animation-delay:' + (o.delay || 0) + 's"><circle cx="' + x + '" cy="' + y + '" r="5.6" fill="#6b3d22"/><circle cx="' + x + '" cy="' + y + '" r="3.9" fill="' + d.eye + '"/><circle cx="' + (x + 1.7) + '" cy="' + (y - 2) + '" r="1.6" fill="#fff"/></g>';
     });
-    out += '<ellipse cx="' + hx + '" cy="' + (hy + 5) + '" rx="6" ry="4.4" fill="' + d.nose + '"/>';
-    if (o.closed) out += '<path d="M ' + (hx - 6) + " " + (hy + 13) + " Q " + hx + " " + (hy + 16.5) + " " + (hx + 6) + " " + (hy + 13) + '" fill="none" stroke="' + d.line + '" stroke-width="1.6" stroke-linecap="round"/>';
-    else {
-      out += '<ellipse class="pa-pant" cx="' + hx + '" cy="' + (hy + 17) + '" rx="4" ry="5.5" fill="#f08a94"/>';
-      out += '<path d="M ' + (hx - 8) + " " + (hy + 11.5) + " Q " + hx + " " + (hy + 18) + " " + (hx + 8) + " " + (hy + 11.5) + '" fill="' + d.muzzle + '" stroke="' + d.line + '" stroke-width="1.6" stroke-linecap="round"/>';
-    }
+    out += '<ellipse cx="' + hx + '" cy="' + (hy + 10) + '" rx="5.6" ry="4.2" fill="' + d.nose + '"/>';
+    out += '<path d="M ' + (hx - 5) + " " + (hy + 16.5) + " Q " + hx + " " + (hy + 20) + " " + (hx + 5) + " " + (hy + 16.5) + '" fill="none" stroke="' + d.line + '" stroke-width="1.5" stroke-linecap="round"/>';
     return out;
   }
 
   function dog(pose, o) {
     var d = DOG, out = ""; o = o || {};
     if (pose === "loaf") {
+      // Lying down with her front legs stretched out and chest forward.
       out += '<g class="pa-breathe" style="animation-delay:' + (o.delay || 0) + 's">';
-      out += '<path d="M 44 -12 C 60 -10, 62 -26, 52 -32" fill="none" stroke="' + d.fur + '" stroke-width="11" stroke-linecap="round"/>';
-      out += '<ellipse cx="6" cy="-21" rx="43" ry="21" fill="' + d.fur + '"/>';
-      out += '<ellipse cx="-20" cy="-10" rx="15" ry="9" fill="' + WHITE + '"/>';
-      out += '<ellipse cx="-40" cy="-4" rx="8" ry="5" fill="' + WHITE + '"/><ellipse cx="-24" cy="-3" rx="8" ry="5" fill="' + WHITE + '"/>';
-      out += dogFace(-24, -38, o) + "</g>";
+      out += '<ellipse cx="12" cy="-23" rx="46" ry="23" fill="' + d.fur + '"/>';
+      out += '<ellipse cx="-24" cy="-30" rx="25" ry="21" fill="' + d.fur + '"/>';
+      out += '<rect x="-50" y="-11" width="24" height="10" rx="5" fill="' + d.tan + '"/><rect x="-28" y="-9" width="24" height="10" rx="5" fill="' + d.tan + '"/>';
+      out += shape("M -36 -38 C -46 -30, -44 -16, -34 -10 Q -26 -5 -18 -10 C -8 -16, -6 -30, -16 -38 Z", WHITE);
+      out += '<ellipse cx="-50" cy="-6" rx="8" ry="5.5" fill="' + WHITE + '"/><ellipse cx="-27" cy="-4" rx="8" ry="5.5" fill="' + WHITE + '"/>';
+      out += dogFace(-26, o.closed ? -46 : -54, o) + "</g>";
       return out;
     }
-    out += '<path class="pa-wag" d="M 24 -9 C 44 -8, 48 -30, 38 -38" fill="none" stroke="' + d.fur + '" stroke-width="11" stroke-linecap="round"/>';
-    out += '<ellipse cx="0" cy="-35" rx="30" ry="35" fill="' + d.fur + '"/>';
-    out += '<ellipse cx="0" cy="-43" rx="17" ry="24" fill="' + WHITE + '"/>';
-    out += '<ellipse cx="-12" cy="-5" rx="9.5" ry="6" fill="' + WHITE + '"/><ellipse cx="12" cy="-5" rx="9.5" ry="6" fill="' + WHITE + '"/>';
-    out += dogFace(0, -90, o);
+    // Big round body that narrows toward the neck.
+    out += shape("M -37 -30 C -37 -60, -25 -82, 0 -82 C 25 -82, 37 -60, 37 -30 C 37 -8, 25 2, 0 2 C -25 2, -37 -8, -37 -30 Z", d.fur);
+    out += '<ellipse cx="-14" cy="-11" rx="8" ry="8" fill="' + d.tan + '"/><ellipse cx="14" cy="-11" rx="8" ry="8" fill="' + d.tan + '"/>';
+    out += shape("M -12 -76 C -26 -66, -24 -36, -14 -22 Q -7 -12 0 -10 Q 7 -12 14 -22 C 24 -36, 26 -66, 12 -76 Z", WHITE);
+    out += '<ellipse cx="-14" cy="-4.5" rx="10" ry="6" fill="' + WHITE + '"/><ellipse cx="14" cy="-4.5" rx="10" ry="6" fill="' + WHITE + '"/>';
+    out += dogFace(0, -94, o);
     return out;
   }
 
