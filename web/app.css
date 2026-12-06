@@ -29,7 +29,7 @@ input[type=text], input[type=date], input[type=number], textarea, select { width
 textarea { min-height: 96px; resize: vertical; }
 input[type=range] { width: 100%; accent-color: var(--orange); min-height: 36px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
-.row > * { flex: 1 1 0; min-width: 0; }
+.row > * { flex: 1 1 30%; min-width: 0; }
 .hint { font-size: 13px; color: var(--muted); margin: 8px 0; }
 .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 .thumb { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--bg); border: 2px solid transparent; padding: 0; min-height: 0; }

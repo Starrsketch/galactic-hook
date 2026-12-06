@@ -41,7 +41,49 @@
     drawSky(t.stars !== false);
   }
 
+  function ago(ts) {
+    if (!ts) return "";
+    var d = new Date(ts * 1000), now = new Date();
+    var time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    if (d.toDateString() === now.toDateString()) return "Synced today at " + time;
+    return "Synced " + d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + " at " + time;
+  }
+
   var makers = {
+    reminders: function (tile, s, cfg, photos, sync) {
+      tile.classList.add("list");
+      var name = s.list || "Reminders", data = (sync.reminders || {})[name];
+      var pad = el("div", "pad");
+      pad.appendChild(el("div", "kicker", s.title || name));
+      tile.appendChild(pad);
+      if (!data) { pad.appendChild(el("div", "hint", "Waiting for the first sync from your iPhone.")); return; }
+      if (!data.items.length) { pad.appendChild(el("div", "hint", "All caught up.")); pad.appendChild(el("div", "foot", ago(data.updated))); return; }
+      var ul = el("ul");
+      data.items.forEach(function (it) {
+        var li = el("li", "", it.title);
+        if (it.due) li.appendChild(el("small", "", it.due));
+        ul.appendChild(li);
+      });
+      pad.appendChild(ul); pad.appendChild(el("div", "foot", ago(data.updated)));
+      return function () {
+        // Drop the items that do not fit and say how many are hidden.
+        var hidden = 0, more = null;
+        while (ul.scrollHeight > ul.clientHeight + 1 && ul.children.length > 1) {
+          if (more) ul.removeChild(more);
+          ul.removeChild(ul.lastElementChild); hidden++;
+          more = el("li", "more", "+ " + hidden + " more"); ul.appendChild(more);
+        }
+      };
+    },
+    notes: function (tile, s, cfg, photos, sync) {
+      tile.classList.add("list");
+      var name = s.name || "Note", data = (sync.notes || {})[name];
+      var pad = el("div", "pad");
+      pad.appendChild(el("div", "kicker", s.title || name));
+      if (!data) pad.appendChild(el("div", "hint", "Waiting for the first sync from your iPhone."));
+      else { pad.appendChild(el("div", "body", data.text)); pad.appendChild(el("div", "foot", ago(data.updated))); }
+      tile.appendChild(pad);
+    },
     clock: function (tile, s, cfg) {
       var pad = el("div", "pad");
       pad.appendChild(el("div", "kicker", cfg.brand || "Galactic Hook"));
@@ -118,8 +160,9 @@
       var tile = el("section", "tile " + t.type);
       tile.style.gridColumn = t.x + " / span " + t.w;
       tile.style.gridRow = t.y + " / span " + t.h;
-      make(tile, t.settings || {}, cfg, state.photos || []);
+      var after = make(tile, t.settings || {}, cfg, state.photos || [], state.sync || {});
       grid.appendChild(tile);
+      if (typeof after === "function") after();
     });
   }
 
@@ -127,8 +170,14 @@
     fetch("/api/state", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (state) {
       if (firstVersion === null) firstVersion = state.version;
       else if (state.version !== firstVersion) { location.reload(); return; }
-      var key = JSON.stringify([state.config, state.photos]);
-      if (key !== lastState) { lastState = key; render(state); }
+      var key = JSON.stringify([state.config, state.photos, state.sync]);
+      if (key !== lastState) {
+        lastState = key;
+        // Load the chosen lettering first so text is measured at its real size.
+        var font = ((state.config || {}).theme || {}).font || "Poppins";
+        var loads = [400, 600, 700, 800].map(function (w) { return document.fonts.load(w + ' 16px "' + font + '"'); });
+        Promise.all(loads).catch(function () {}).then(function () { render(state); });
+      }
     }).catch(function () { /* server restarting; try again next round */ });
   }
 

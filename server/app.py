@@ -20,6 +20,7 @@ DATA_DIR = Path(os.environ.get("GH_DATA_DIR", Path.home() / "galactic-hook-data"
 PHOTO_DIR = DATA_DIR / "photos"
 CONFIG = DATA_DIR / "config.json"
 BRAND_DIR = DATA_DIR / "brand"
+SYNC = DATA_DIR / "sync.json"
 PHOTO_TYPES = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
 
 app = Flask(__name__, static_folder=None)
@@ -55,6 +56,40 @@ def inside(folder, name):
     if path.parent.resolve() != folder.resolve() or not path.is_file():
         abort(404)
     return path
+
+
+def load_sync():
+    try:
+        data = json.loads(SYNC.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        data = {}
+    data.setdefault("reminders", {})
+    data.setdefault("notes", {})
+    return data
+
+
+def save_sync(data):
+    ensure_data()
+    tmp = SYNC.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    os.replace(tmp, SYNC)
+
+
+def incoming():
+    """Read what the iPhone shortcut sent, whichever way it was packaged."""
+    body = request.get_json(silent=True)
+    if isinstance(body, dict):
+        return body
+    if request.form:
+        return request.form.to_dict()
+    return {"items": request.get_data(as_text=True)}
+
+
+def as_lines(value):
+    if isinstance(value, list):
+        value = "\n".join(str(v) for v in value)
+    lines = [ln.strip() for ln in str(value or "").replace("\r", "").split("\n")]
+    return [ln for ln in lines if ln][:200]
 
 
 def list_photos():
@@ -95,7 +130,7 @@ def photo(name):
 
 @app.get("/api/state")
 def state():
-    resp = jsonify(config=load_config(), photos=list_photos(), version=code_version())
+    resp = jsonify(config=load_config(), photos=list_photos(), sync=load_sync(), version=code_version())
     resp.headers["Cache-Control"] = "no-store"
     return resp
 
@@ -132,6 +167,32 @@ def add_photos():
 def delete_photo(name):
     inside(PHOTO_DIR, name).unlink()
     return jsonify(ok=True)
+
+
+@app.post("/api/sync/reminders")
+def sync_reminders():
+    body = incoming()
+    name = str(body.get("list") or "Reminders").strip()[:80]
+    items = []
+    for line in as_lines(body.get("items")):
+        title, _, due = line.partition(" | ")
+        items.append({"title": title.strip()[:300], "due": due.strip()[:60]})
+    data = load_sync()
+    data["reminders"][name] = {"items": items, "updated": int(time.time())}
+    save_sync(data)
+    count = len(items)
+    return f"Sent {count} reminder{'' if count == 1 else 's'} to the command center."
+
+
+@app.post("/api/sync/notes")
+def sync_notes():
+    body = incoming()
+    name = str(body.get("name") or "Note").strip()[:80]
+    text = str(body.get("text") or body.get("items") or "").replace("\r", "").strip()[:6000]
+    data = load_sync()
+    data["notes"][name] = {"text": text, "updated": int(time.time())}
+    save_sync(data)
+    return f"Sent the note \"{name}\" to the command center."
 
 
 @app.post("/api/logo")

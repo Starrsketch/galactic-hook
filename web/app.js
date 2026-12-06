@@ -18,9 +18,24 @@
   var NEW_TILES = {
     sticky: function () { return { type: "sticky", settings: { title: "Note", text: "" } }; },
     countdown: function () { return { type: "countdown", settings: { label: "", date: "" } }; },
-    clock: function () { return { type: "clock", settings: { hour12: true } }; }
+    clock: function () { return { type: "clock", settings: { hour12: true } }; },
+    reminders: function () { return { type: "reminders", settings: { list: "Reminders" } }; },
+    notes: function () { return { type: "notes", settings: { name: "" } }; }
   };
-  var NAMES = { clock: "Clock", sticky: "Note", countdown: "Countdown", photos: "Photos" };
+  var NAMES = { clock: "Clock", sticky: "Note", countdown: "Countdown", photos: "Photos", reminders: "Reminders", notes: "Apple Note" };
+  var WEIGHT = { reminders: 2.5, notes: 2.5 };
+  function share(tiles, total) {
+    // Split rows or columns between tiles, giving list tiles twice the room.
+    var w = tiles.map(function (t) { return WEIGHT[t.type] || 1; });
+    var sum = w.reduce(function (a, b) { return a + b; }, 0) || 1;
+    var out = w.map(function (x) { return Math.max(1, Math.floor(total * x / sum)); });
+    var left = total - out.reduce(function (a, b) { return a + b; }, 0);
+    var order = w.map(function (x, i) { return i; }).sort(function (a, b) {
+      return (tiles[b].type === "clock") - (tiles[a].type === "clock") || w[a] - w[b] || a - b;
+    });
+    for (var i = 0; left > 0; i++, left--) out[order[i % order.length]]++;
+    return out;
+  }
 
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
@@ -56,13 +71,13 @@
     var n = side.length || 1;
     if (L === "photos-wide") {
       if (ph) { ph.x = 1; ph.y = 1; ph.w = 12; ph.h = 8; }
-      var w = Math.floor(12 / n);
-      side.forEach(function (t, i) { t.x = 1 + i * w; t.y = 9; t.w = i === n - 1 ? 12 - i * w : w; t.h = 4; });
+      var ws = side.length === 4 ? [3, 3, 3, 3] : share(side, 12), x = 1;
+      side.forEach(function (t, i) { t.x = x; t.y = 9; t.w = ws[i]; t.h = 4; x += ws[i]; });
     } else {
       var left = L === "photos-left";
       if (ph) { ph.x = left ? 1 : 5; ph.y = 1; ph.w = 8; ph.h = 12; }
-      var h = Math.floor(12 / n);
-      side.forEach(function (t, i) { t.x = left ? 9 : 1; t.w = 4; t.y = 1 + i * h; t.h = i === n - 1 ? 12 - i * h : h; });
+      var hs = share(side, 12), y = 1;
+      side.forEach(function (t, i) { t.x = left ? 9 : 1; t.w = 4; t.y = y; t.h = hs[i]; y += hs[i]; });
     }
   }
 
@@ -147,6 +162,11 @@
       var d = el("input", { type: "date" }); d.value = s.date || "";
       d.addEventListener("input", function () { s.date = d.value; changed(); });
       body.push(text(tile, "label", "Counting down to"), field("Date", d));
+    } else if (tile.type === "reminders") {
+      body.push(text(tile, "list", "Reminders list name on her iPhone"),
+        el("p", { class: "hint", text: "Must match the list name the iPhone shortcut sends." }));
+    } else if (tile.type === "notes") {
+      body.push(text(tile, "name", "Note name the iPhone shortcut sends"));
     } else if (tile.type === "photos") {
       var sec = el("input", { type: "range", min: "5", max: "120", step: "5" }); sec.value = s.seconds || 20;
       var lab = el("label", { text: "Change photo every " + sec.value + " seconds" });
