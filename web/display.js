@@ -75,6 +75,14 @@
         }
       };
     },
+    pets: function (tile, s) {
+      var day = window.GHPets.today();
+      window.GHPets.render(tile, s);
+      // Swap to the next scene when the date changes.
+      tickers.push(setInterval(function () {
+        if (window.GHPets.today() !== day) { day = window.GHPets.today(); window.GHPets.render(tile, s); }
+      }, 60000));
+    },
     notes: function (tile, s, cfg, photos, sync) {
       tile.classList.add("list");
       var name = s.name || "Note", data = (sync.notes || {})[name];

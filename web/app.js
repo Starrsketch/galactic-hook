@@ -20,10 +20,11 @@
     countdown: function () { return { type: "countdown", settings: { label: "", date: "" } }; },
     clock: function () { return { type: "clock", settings: { hour12: true } }; },
     reminders: function () { return { type: "reminders", settings: { list: "Reminders" } }; },
-    notes: function () { return { type: "notes", settings: { name: "" } }; }
+    notes: function () { return { type: "notes", settings: { name: "" } }; },
+    pets: function () { return { type: "pets", settings: { scene: "", names: true } }; }
   };
-  var NAMES = { clock: "Clock", sticky: "Note", countdown: "Countdown", photos: "Photos", reminders: "Reminders", notes: "Apple Note" };
-  var WEIGHT = { reminders: 2.5, notes: 2.5 };
+  var NAMES = { clock: "Clock", sticky: "Note", countdown: "Countdown", photos: "Photos", reminders: "Reminders", notes: "Apple Note", pets: "Pets" };
+  var WEIGHT = { reminders: 2.5, notes: 2.5, pets: 2 };
   function share(tiles, total) {
     // Split rows or columns between tiles, giving list tiles twice the room.
     var w = tiles.map(function (t) { return WEIGHT[t.type] || 1; });
@@ -167,6 +168,15 @@
         el("p", { class: "hint", text: "Must match the list name the iPhone shortcut sends." }));
     } else if (tile.type === "notes") {
       body.push(text(tile, "name", "Note name the iPhone shortcut sends"));
+    } else if (tile.type === "pets") {
+      var sc = el("select", { onchange: function () { s.scene = sc.value; changed(); } },
+        [el("option", { value: "", text: "A different scene each day" })].concat(window.GHPets.scenes.map(function (x) {
+          return el("option", { value: x.id, text: x.title });
+        })));
+      sc.value = s.scene || "";
+      var nm = el("input", { type: "checkbox" }); nm.checked = s.names !== false;
+      nm.addEventListener("change", function () { s.names = nm.checked; changed(); });
+      body.push(field("Scene", sc), el("div", { class: "switch" }, [el("span", { text: "Show their names" }), nm]));
     } else if (tile.type === "photos") {
       var sec = el("input", { type: "range", min: "5", max: "120", step: "5" }); sec.value = s.seconds || 20;
       var lab = el("label", { text: "Change photo every " + sec.value + " seconds" });
