@@ -6,7 +6,9 @@ folder, so updating the code never touches them.
 """
 import json
 import os
+import copy
 import shutil
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -217,6 +219,33 @@ def brand_file(name):
     return send_from_directory(BRAND_DIR, inside(BRAND_DIR, name).name)
 
 
+def apply_scene(cfg, scene):
+    for key in ("tiles", "layout", "grid", "theme"):
+        if key in scene:
+            cfg[key] = copy.deepcopy(scene[key])
+    cfg["activeScene"] = scene.get("id")
+
+
+def scene_clock():
+    """Switch to a saved scene when its daily time arrives."""
+    last = None
+    while True:
+        try:
+            now = time.strftime("%Y-%m-%d %H:%M")
+            if now != last:
+                last = now
+                cfg = load_config()
+                for scene in cfg.get("scenes", []):
+                    if scene.get("at") == now[-5:]:
+                        apply_scene(cfg, scene)
+                        save_config(cfg)
+                        break
+        except Exception:  # never let a bad settings file stop the clock
+            pass
+        time.sleep(15)
+
+
 if __name__ == "__main__":
     ensure_data()
+    threading.Thread(target=scene_clock, daemon=True).start()
     app.run(host="0.0.0.0", port=int(os.environ.get("GH_PORT", "8080")))

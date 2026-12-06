@@ -18,16 +18,18 @@
   <img id="headLogo" src="/web/brand/logo.png" alt="">
   <div><h1>Command Center</h1><p id="status">Loading…</p></div>
 </header>
-<div id="previewWrap"><iframe id="preview" src="/display" title="Live preview of the screen" tabindex="-1"></iframe></div>
+<div id="previewWrap"><iframe id="preview" src="/display?preview=1" title="Live preview of the screen" tabindex="-1"></iframe></div>
 <nav id="tabs">
   <button data-tab="photos" class="on">Photos</button>
   <button data-tab="tiles">Tiles</button>
   <button data-tab="look">Look</button>
+  <button data-tab="scenes">Scenes</button>
 </nav>
 <main>
   <section id="photos" class="panel on"></section>
   <section id="tiles" class="panel"></section>
   <section id="look" class="panel"></section>
+  <section id="scenes" class="panel"></section>
 </main>
 <script src="/web/pets.js"></script>
 <script src="/web/app.js"></script>

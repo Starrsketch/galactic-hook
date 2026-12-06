@@ -43,3 +43,23 @@ input[type=range] { width: 100%; accent-color: var(--orange); min-height: 36px; 
 .switch { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
 .switch input { width: 24px; height: 24px; accent-color: var(--orange); }
 input[type=file] { display: none; }
+
+#tabs button { padding: 12px 6px; }
+input[type=time] { width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-height: 48px; }
+.editor { position: relative; aspect-ratio: 16 / 9; margin: 12px 0 8px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; touch-action: none;
+  background-color: var(--bg);
+  background-image: linear-gradient(to right, rgba(127,212,202,.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(127,212,202,.12) 1px, transparent 1px);
+  background-size: calc(100% / 12) calc(100% / 12); }
+.etile { position: absolute; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.etile .ebody { position: absolute; inset: 2px; border-radius: 7px; border: 1.5px solid var(--teal); background: rgba(127,212,202,.22);
+  display: flex; align-items: center; justify-content: center; text-align: center; font-size: 11px; font-weight: 600; line-height: 1.15; overflow: hidden; }
+.etile.sel .ebody { border-color: var(--orange); background: rgba(242,140,56,.32); }
+.etile.bad .ebody { border-color: #ff7b6b; background: rgba(255,90,70,.35); }
+.etile.drag { z-index: 3; opacity: .9; }
+.ehandle { display: none; position: absolute; right: 0; bottom: 0; width: 30px; height: 30px; border-radius: 14px 0 9px 0; background: var(--orange); touch-action: none; cursor: nwse-resize; }
+.ehandle::after { content: ""; position: absolute; right: 7px; bottom: 7px; width: 10px; height: 10px; border-right: 2.5px solid #1d1206; border-bottom: 2.5px solid #1d1206; }
+.etile.sel .ehandle { display: block; }
+.scene { border-top: 1px solid var(--line); padding: 12px 0; }
+.scene:first-of-type { border-top: 0; padding-top: 0; }
+.scene b { display: block; margin-bottom: 8px; }
+.scene button { min-height: 40px; padding: 8px 10px; font-size: 14px; }

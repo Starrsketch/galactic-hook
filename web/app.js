@@ -1,7 +1,7 @@
 // Galactic Hook phone app: edits the settings the wall screen reads.
 (function () {
   "use strict";
-  var cfg = null, photos = [], selected = {}, saveTimer = null;
+  var cfg = null, photos = [], selected = {}, saveTimer = null, dirty = false, picked = null;
   var $ = function (id) { return document.getElementById(id); };
   var status = function (t) { $("status").textContent = t; };
 
@@ -21,8 +21,106 @@
     clock: function () { return { type: "clock", settings: { hour12: true } }; },
     reminders: function () { return { type: "reminders", settings: { list: "Reminders" } }; },
     notes: function () { return { type: "notes", settings: { name: "" } }; },
-    pets: function () { return { type: "pets", settings: { scene: "", names: true } }; }
+    pets: function () { return { type: "pets", settings: { scene: "", names: true } }; },
+    photos: function () { return { type: "photos", settings: { seconds: 20, fit: "cover" } }; }
   };
+  var SIZE = { clock: [4, 3], sticky: [4, 3], countdown: [4, 3], reminders: [4, 5], notes: [4, 5], pets: [4, 4], photos: [6, 6] };
+  function copy(x) { return JSON.parse(JSON.stringify(x)); }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  // ---------- grid helpers (the screen is 12 columns by 12 rows)
+  function normalize() {
+    cfg.tiles = cfg.tiles || [];
+    if (!cfg.grid || cfg.grid.rows !== 12) {
+      var old = (cfg.grid && cfg.grid.rows) || 6, k = 12 / old;
+      cfg.tiles.forEach(function (t) { t.y = Math.round((t.y - 1) * k) + 1; t.h = Math.max(1, Math.round(t.h * k)); });
+      cfg.grid = { columns: 12, rows: 12, gap: (cfg.grid && cfg.grid.gap) || 20 };
+    }
+  }
+  function overlaps(a, b) { return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; }
+  function fits(r, ignore) {
+    return r.x >= 1 && r.y >= 1 && r.x + r.w <= 13 && r.y + r.h <= 13 &&
+      !cfg.tiles.some(function (t) { return t !== ignore && overlaps(r, t); });
+  }
+  function findSpot(w, h) {
+    for (var y = 1; y + h <= 13; y++) for (var x = 1; x + w <= 13; x++) if (fits({ x: x, y: y, w: w, h: h })) return { x: x, y: y, w: w, h: h };
+    return null;
+  }
+  function presetOk() {
+    var ph = cfg.tiles.filter(function (t) { return t.type === "photos"; }).length;
+    return ph <= 1 && cfg.tiles.length - ph >= 1 && cfg.tiles.length - ph <= 4;
+  }
+  function isPreset() { return (cfg.layout || "photos-right") !== "custom"; }
+  function addTile(kind) {
+    var t = NEW_TILES[kind](); t.id = kind + "-" + Date.now();
+    if (isPreset() && kind !== "photos" && presetOk() && cfg.tiles.filter(function (x) { return x.type !== "photos"; }).length < 4) {
+      cfg.tiles.push(t); applyLayout();
+    } else {
+      var want = SIZE[kind] || [4, 3], spot = null;
+      [[want[0], want[1]], [4, 3], [3, 3], [3, 2], [2, 2]].some(function (s) { spot = findSpot(s[0], s[1]); return spot; });
+      if (!spot) { status("No room for another tile. Shrink or remove one first."); return; }
+      t.x = spot.x; t.y = spot.y; t.w = spot.w; t.h = spot.h;
+      cfg.tiles.push(t); cfg.layout = "custom";
+    }
+    picked = t; changed(); renderTiles();
+  }
+  function removeTile(tile) {
+    cfg.tiles.splice(cfg.tiles.indexOf(tile), 1);
+    if (picked === tile) picked = null;
+    if (isPreset() && tile.type !== "photos" && presetOk()) applyLayout(); else cfg.layout = "custom";
+    changed(); renderTiles();
+  }
+
+  // ---------- drag-and-drop layout editor
+  function layoutEditor() {
+    var box = el("div", { class: "editor" });
+    function place(node, r) {
+      node.style.left = (r.x - 1) / 12 * 100 + "%"; node.style.top = (r.y - 1) / 12 * 100 + "%";
+      node.style.width = r.w / 12 * 100 + "%"; node.style.height = r.h / 12 * 100 + "%";
+    }
+    function grab(ev, t, node, grip, resize) {
+      ev.preventDefault(); ev.stopPropagation();
+      var b = box.getBoundingClientRect(), cw = b.width / 12, rh = b.height / 12;
+      var sx = ev.clientX, sy = ev.clientY, start = { x: t.x, y: t.y, w: t.w, h: t.h }, cur = start, moved = false;
+      try { grip.setPointerCapture(ev.pointerId); } catch (e) { /* older browsers */ }
+      node.classList.add("drag");
+      function move(e) {
+        var dx = Math.round((e.clientX - sx) / cw), dy = Math.round((e.clientY - sy) / rh);
+        if (dx || dy) moved = true;
+        cur = resize
+          ? { x: start.x, y: start.y, w: clamp(start.w + dx, 2, 13 - start.x), h: clamp(start.h + dy, 2, 13 - start.y) }
+          : { x: clamp(start.x + dx, 1, 13 - start.w), y: clamp(start.y + dy, 1, 13 - start.h), w: start.w, h: start.h };
+        place(node, cur); node.classList.toggle("bad", !fits(cur, t));
+      }
+      function up(e) {
+        grip.removeEventListener("pointermove", move); grip.removeEventListener("pointerup", up); grip.removeEventListener("pointercancel", up);
+        var did = false;
+        if (!moved) { if (!resize) picked = picked === t ? null : t; }
+        else if (fits(cur, t)) { t.x = cur.x; t.y = cur.y; t.w = cur.w; t.h = cur.h; did = true; }
+        else if (!resize) {
+          // Dropped on another tile: the two trade places.
+          var gx = Math.floor((e.clientX - b.left) / cw) + 1, gy = Math.floor((e.clientY - b.top) / rh) + 1;
+          var other = cfg.tiles.filter(function (o) { return o !== t && gx >= o.x && gx < o.x + o.w && gy >= o.y && gy < o.y + o.h; })[0];
+          if (other) {
+            t.x = other.x; t.y = other.y; t.w = other.w; t.h = other.h;
+            other.x = start.x; other.y = start.y; other.w = start.w; other.h = start.h; did = true;
+          }
+        }
+        if (did) { cfg.layout = "custom"; picked = t; changed(); }
+        renderTiles();
+      }
+      grip.addEventListener("pointermove", move); grip.addEventListener("pointerup", up); grip.addEventListener("pointercancel", up);
+    }
+    cfg.tiles.forEach(function (t) {
+      var handle = el("i", { class: "ehandle" });
+      var node = el("div", { class: "etile" + (t === picked ? " sel" : "") }, [el("div", { class: "ebody", text: NAMES[t.type] || t.type }), handle]);
+      place(node, t);
+      node.addEventListener("pointerdown", function (ev) { grab(ev, t, node, node, false); });
+      handle.addEventListener("pointerdown", function (ev) { grab(ev, t, node, handle, true); });
+      box.appendChild(node);
+    });
+    return box;
+  }
   var NAMES = { clock: "Clock", sticky: "Note", countdown: "Countdown", photos: "Photos", reminders: "Reminders", notes: "Apple Note", pets: "Pets" };
   var WEIGHT = { reminders: 2.5, notes: 2.5, pets: 2 };
   function share(tiles, total) {
@@ -53,13 +151,13 @@
 
   // ---------- saving
   function changed() {
-    status("Saving…");
+    status("Saving…"); dirty = true;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(save, 350);
   }
   function save() {
     fetch("/api/config", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cfg) })
-      .then(function (r) { status(r.ok ? "Saved. The screen updates in a moment." : "Could not save. Try again."); })
+      .then(function (r) { if (r.ok) dirty = false; status(r.ok ? "Saved. The screen updates in a moment." : "Could not save. Try again."); })
       .catch(function () { status("Can't reach the screen. Are you on home Wi-Fi?"); });
   }
 
@@ -186,10 +284,10 @@
       fit.value = s.fit || "cover";
       body.push(el("div", {}, [lab, sec]), field("Photo fit", fit));
     }
-    var canRemove = tile.type !== "photos" && sideCount > 1;
+    var canRemove = cfg.tiles.length > 1;
     return el("div", { class: "card" }, [
       el("h2", { text: NAMES[tile.type] || tile.type }, [canRemove ? el("button", { class: "danger", text: "Remove",
-        onclick: function () { cfg.tiles.splice(cfg.tiles.indexOf(tile), 1); applyLayout(); changed(); renderTiles(); } }) : null])
+        onclick: function () { removeTile(tile); } }) : null])
     ].concat(body));
   }
   function renderTiles() {
@@ -197,20 +295,27 @@
     var side = cfg.tiles.filter(function (t) { return t.type !== "photos"; }).length;
     p.appendChild(el("div", { class: "card" }, [
       el("h2", { text: "Layout" }),
+      layoutEditor(),
+      el("p", { class: "hint", text: "Drag a tile to move it. Drop it on another tile to swap them. Tap a tile, then drag its orange corner to resize." }),
+      picked ? el("div", { class: "row" }, [
+        el("button", { text: "Selected: " + (NAMES[picked.type] || picked.type), disabled: "" }),
+        cfg.tiles.length > 1 ? el("button", { class: "danger", text: "Remove it", onclick: function () { removeTile(picked); } }) : null
+      ]) : null,
+      el("label", { text: "Or start from a ready-made layout" }),
       el("div", { class: "row" }, LAYOUTS.map(function (l) {
-        return el("button", { class: (cfg.layout || "photos-right") === l[0] ? "on" : "", text: l[1],
-          onclick: function () { cfg.layout = l[0]; applyLayout(); changed(); renderTiles(); } });
+        return el("button", { class: (cfg.layout || "photos-right") === l[0] ? "on" : "", text: l[1], onclick: function () {
+          if (!presetOk()) { status("Ready-made layouts need one Photos tile at most and one to four other tiles."); return; }
+          cfg.layout = l[0]; applyLayout(); changed(); renderTiles();
+        } });
       }))
     ]));
     cfg.tiles.forEach(function (t) { p.appendChild(tileCard(t, side)); });
     p.appendChild(el("div", { class: "card" }, [
       el("h2", { text: "Add a tile" }),
       el("div", { class: "row" }, Object.keys(NEW_TILES).map(function (k) {
-        return el("button", { text: NAMES[k], disabled: side >= 4 ? "" : false, onclick: function () {
-          var t = NEW_TILES[k](); t.id = k + "-" + Date.now(); cfg.tiles.push(t); applyLayout(); changed(); renderTiles();
-        } });
+        return el("button", { text: NAMES[k], onclick: function () { addTile(k); } });
       })),
-      side >= 4 ? el("p", { class: "hint", text: "The screen holds four tiles beside the photos. Remove one to add another." }) : null
+      el("p", { class: "hint", text: "A new tile lands in the first open space. If the screen is full, shrink or remove a tile first." })
     ]));
   }
 
@@ -261,10 +366,71 @@
     ]));
   }
 
+  // ---------- scenes and quiet hours
+  function timeInput(value, onset) {
+    var i = el("input", { type: "time" }); i.value = value || "";
+    i.addEventListener("change", function () { onset(i.value); });
+    return i;
+  }
+  function renderScenes() {
+    var p = $("scenes"); p.textContent = "";
+    var scenes = cfg.scenes = cfg.scenes || [];
+    function snapshot() { return { tiles: copy(cfg.tiles), layout: cfg.layout || "photos-right", grid: copy(cfg.grid), theme: copy(cfg.theme || {}) }; }
+    var name = el("input", { type: "text", placeholder: "Name, such as Work day or Cozy evening" });
+    p.appendChild(el("div", { class: "card" }, [
+      el("h2", { text: "Save this screen as a scene" }),
+      el("p", { class: "hint", text: "A scene remembers the tiles, where they sit, and the colors and lettering." }),
+      name,
+      el("div", { class: "row", style: "margin-top:12px" }, [el("button", { class: "primary", text: "Save scene", onclick: function () {
+        var n = name.value.trim(); if (!n) { status("Give the scene a name first."); return; }
+        var sc = snapshot(); sc.id = "scene-" + Date.now(); sc.name = n; sc.at = "";
+        scenes.push(sc); cfg.activeScene = sc.id; changed(); renderScenes();
+      } })])
+    ]));
+    p.appendChild(el("div", { class: "card" }, [el("h2", { text: scenes.length ? "Saved scenes" : "No saved scenes yet" })].concat(scenes.map(function (sc) {
+      return el("div", { class: "scene" }, [
+        el("b", { text: sc.name + (cfg.activeScene === sc.id ? "  (showing)" : "") }),
+        el("div", { class: "row" }, [
+          el("button", { class: "primary", text: "Show", onclick: function () {
+            cfg.tiles = copy(sc.tiles); cfg.layout = sc.layout; cfg.grid = copy(sc.grid); cfg.theme = copy(sc.theme);
+            cfg.activeScene = sc.id; picked = null; normalize(); changed(); renderTiles(); renderLook(); renderScenes();
+          } }),
+          el("button", { text: "Update", onclick: function () {
+            var s = snapshot(); sc.tiles = s.tiles; sc.layout = s.layout; sc.grid = s.grid; sc.theme = s.theme;
+            cfg.activeScene = sc.id; changed(); renderScenes(); status("Scene updated to match the screen.");
+          } }),
+          el("button", { class: "danger", text: "Delete", onclick: function () {
+            scenes.splice(scenes.indexOf(sc), 1); if (cfg.activeScene === sc.id) cfg.activeScene = null; changed(); renderScenes();
+          } })
+        ]),
+        field("Switch to this scene every day at (leave empty for never)", timeInput(sc.at, function (v) { sc.at = v; changed(); }))
+      ]);
+    }))));
+    var q = cfg.quiet = cfg.quiet || { enabled: false, from: "22:30", to: "07:00", mode: "dim" };
+    var on = el("input", { type: "checkbox" }); on.checked = !!q.enabled;
+    on.addEventListener("change", function () { q.enabled = on.checked; changed(); });
+    var mode = el("select", { onchange: function () { q.mode = mode.value; changed(); } }, [
+      el("option", { value: "dim", text: "Dim the screen" }),
+      el("option", { value: "clock", text: "Black with a faint clock" }),
+      el("option", { value: "black", text: "Black screen" })
+    ]);
+    mode.value = q.mode || "dim";
+    p.appendChild(el("div", { class: "card" }, [
+      el("h2", { text: "Quiet hours" }),
+      el("div", { class: "switch", style: "margin-top:0" }, [el("span", { text: "Turn on quiet hours" }), on]),
+      el("div", { class: "row", style: "margin-top:12px" }, [
+        field("From", timeInput(q.from, function (v) { q.from = v; changed(); })),
+        field("Until", timeInput(q.to, function (v) { q.to = v; changed(); }))
+      ]),
+      field("During quiet hours", mode),
+      el("p", { class: "hint", text: "The preview above always shows the normal screen, so you can keep editing at night." })
+    ]));
+  }
+
   // ---------- shell
   function reload() {
     return fetch("/api/state", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (s) {
-      photos = s.photos || []; if (!cfg) cfg = s.config;
+      photos = s.photos || []; if (!cfg) { cfg = s.config; normalize(); }
       Object.keys(selected).forEach(function (k) { if (photos.indexOf(k) < 0) delete selected[k]; });
       renderPhotos();
     });
@@ -278,6 +444,12 @@
     });
   });
   window.addEventListener("resize", fitPreview); fitPreview();
-  reload().then(function () { renderTiles(); renderLook(); status("Connected to the screen."); })
+  // Coming back to the app later: pick up anything a scheduled scene changed.
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState !== "visible" || dirty) return;
+    cfg = null; picked = null;
+    reload().then(function () { renderTiles(); renderLook(); renderScenes(); }).catch(function () {});
+  });
+  reload().then(function () { renderTiles(); renderLook(); renderScenes(); status("Connected to the screen."); })
     .catch(function () { status("Can't reach the screen. Are you on home Wi-Fi?"); });
 })();

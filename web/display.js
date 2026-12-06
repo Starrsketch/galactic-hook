@@ -6,6 +6,22 @@
   var lastState = "";
   var firstVersion = null;
   var tickers = [];
+  var quiet = null, hour12 = true;
+  var isPreview = /[?&]preview=1/.test(location.search);
+
+  function minutes(hhmm) { var m = /^(\d{1,2}):(\d{2})$/.exec(hhmm || ""); return m ? +m[1] * 60 + +m[2] : null; }
+  function quietTick() {
+    var night = document.getElementById("night"), now = new Date(), n = now.getHours() * 60 + now.getMinutes(), on = false;
+    if (quiet && quiet.enabled && !isPreview) {
+      var a = minutes(quiet.from), b = minutes(quiet.to);
+      if (a !== null && b !== null && a !== b) on = a < b ? (n >= a && n < b) : (n >= a || n < b);
+    }
+    var mode = (quiet && quiet.mode) || "dim";
+    night.className = on && mode === "clock" ? "clock" : "";
+    night.style.opacity = on ? (mode === "dim" ? 0.8 : 1) : 0;
+    night.firstChild.textContent = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: hour12 }).replace(/ ?[AP]M/i, "");
+  }
+  setInterval(quietTick, 15000);
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -160,6 +176,9 @@
   function render(state) {
     tickers.forEach(clearInterval); tickers = [];
     var cfg = state.config || {};
+    quiet = cfg.quiet || null;
+    hour12 = !(cfg.tiles || []).some(function (t) { return t.type === "clock" && t.settings && t.settings.hour12 === false; });
+    quietTick();
     applyTheme(cfg);
     grid.textContent = "";
     (cfg.tiles || []).forEach(function (t) {
