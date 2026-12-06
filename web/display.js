@@ -65,7 +65,81 @@
     return "Synced " + d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + " at " + time;
   }
 
+  var WX = { 0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Freezing fog", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle",
+    56: "Freezing drizzle", 57: "Freezing drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain", 66: "Freezing rain", 67: "Freezing rain", 71: "Light snow", 73: "Snow",
+    75: "Heavy snow", 77: "Snow grains", 80: "Light showers", 81: "Showers", 82: "Heavy showers", 85: "Snow showers", 86: "Heavy snow showers", 95: "Thunderstorm",
+    96: "Thunderstorm with hail", 99: "Thunderstorm with hail" };
+  function wxIcon(code, day) {
+    var sun = '<g class="wx-sun"><circle cx="32" cy="32" r="11"/><path d="M32 8v7M32 49v7M8 32h7M49 32h7M15 15l5 5M44 44l5 5M49 15l-5 5M20 44l-5 5"/></g>';
+    var moon = '<path class="wx-moon" d="M41 12a21 21 0 1 0 11 30a16 16 0 0 1-11-30z"/>';
+    var cloud = '<g class="wx-cloud"><circle cx="23" cy="33" r="10"/><circle cx="36" cy="27" r="13"/><circle cx="47" cy="35" r="9"/><rect x="14" y="32" width="42" height="13" rx="6.5"/></g>';
+    var small = day === 0 ? '<g transform="translate(-6 -8) scale(.62)">' + moon + "</g>" : '<g transform="translate(-4 -6) scale(.62)">' + sun + "</g>";
+    var up = '<g transform="translate(0 -7)">' + cloud + "</g>", body;
+    if (code === 0) body = day === 0 ? moon : sun;
+    else if (code === 1 || code === 2) body = small + '<g transform="translate(6 8) scale(.86)">' + cloud + "</g>";
+    else if (code === 3) body = cloud;
+    else if (code === 45 || code === 48) body = '<path class="wx-fog" d="M12 22h40M8 32h48M12 42h40M18 52h28"/>';
+    else if (code >= 95) body = up + '<path class="wx-bolt" d="M34 38l-9 13h7l-3 10 11-15h-7l4-8z"/>';
+    else if ((code >= 71 && code <= 77) || code === 85 || code === 86) body = up + '<g class="wx-snow"><circle cx="22" cy="50" r="2.8"/><circle cx="33" cy="56" r="2.8"/><circle cx="44" cy="50" r="2.8"/></g>';
+    else body = up + '<path class="wx-rain" d="M23 46l-3 9M34 46l-3 9M45 46l-3 9"/>';
+    return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' + body + "</svg>";
+  }
+
   var makers = {
+    weather: function (tile, s) {
+      var pad = el("div", "pad"), body = el("div", "wbody"), drawn = false;
+      pad.appendChild(el("div", "kicker", s.place || "Weather"));
+      body.appendChild(el("div", "hint", "Loading the weather…"));
+      pad.appendChild(body); tile.appendChild(pad);
+      var metric = s.units === "C";
+      function T(f) { return f == null ? "–" : Math.round(metric ? (f - 32) * 5 / 9 : f) + "°"; }
+      function item(label, code, day, main, pop) {
+        var d = el("div"); d.appendChild(el("span", "", label));
+        var i = el("i"); i.innerHTML = wxIcon(code, day); d.appendChild(i);
+        d.appendChild(el("b", "", main));
+        d.appendChild(el("small", "", pop != null && pop >= 30 ? Math.round(pop) + "%" : "\u00a0"));
+        return d;
+      }
+      function draw(w) {
+        drawn = true; body.textContent = "";
+        var view = s.view || "both", c = w.current, today = w.days[0] || {};
+        tile.classList.toggle("wx-forecast", view === "forecast");
+        if (view !== "forecast") {
+          var now = el("div", "wnow"), ic = el("i"), side = el("div", "wside");
+          ic.innerHTML = wxIcon(c.code, c.day); now.appendChild(ic);
+          now.appendChild(el("div", "wtemp", T(c.temp)));
+          side.appendChild(el("b", "", WX[c.code] || "Weather"));
+          side.appendChild(el("span", "", "Feels like " + T(c.feels)));
+          side.appendChild(el("span", "", "High " + T(today.hi) + " · Low " + T(today.lo)));
+          now.appendChild(side); body.appendChild(now);
+        }
+        if (view !== "now") {
+          var strip = el("div", "wstrip");
+          if (view === "hours") {
+            w.hours.filter(function (h, i) { return i % 2 === 1; }).slice(0, 6).forEach(function (h) {
+              var t = new Date(h.time);
+              strip.appendChild(item(t.toLocaleTimeString("en-US", { hour: "numeric" }), h.code, h.day, T(h.temp), h.pop));
+            });
+          } else {
+            w.days.slice(view === "forecast" ? 0 : 1, view === "forecast" ? 5 : 6).forEach(function (d, i) {
+              var m = /^(\d+)-(\d+)-(\d+)/.exec(d.date), dt = new Date(+m[1], +m[2] - 1, +m[3]);
+              var name = view === "forecast" && i === 0 ? "Today" : dt.toLocaleDateString("en-US", { weekday: "short" });
+              strip.appendChild(item(name, d.code, 1, T(d.hi) + " / " + T(d.lo), d.pop));
+            });
+          }
+          body.appendChild(strip);
+        }
+        body.appendChild(el("div", "foot", "Updated " + new Date(w.updated * 1000).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })));
+      }
+      function load() {
+        if (s.lat == null || s.lon == null || s.lat === "" || s.lon === "") { body.textContent = ""; body.appendChild(el("div", "hint", "Set a location in the app.")); return; }
+        fetch("/api/weather?lat=" + encodeURIComponent(s.lat) + "&lon=" + encodeURIComponent(s.lon), { cache: "no-store" })
+          .then(function (r) { return r.json(); })
+          .then(function (w) { if (w.error || !w.current) throw new Error("none"); draw(w); })
+          .catch(function () { if (!drawn) { body.textContent = ""; body.appendChild(el("div", "hint", "Weather is unavailable right now. It will try again.")); } });
+      }
+      load(); tickers.push(setInterval(load, 600000));
+    },
     reminders: function (tile, s, cfg, photos, sync) {
       tile.classList.add("list");
       var name = s.list || "Reminders", data = (sync.reminders || {})[name];

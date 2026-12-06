@@ -22,9 +22,10 @@
     reminders: function () { return { type: "reminders", settings: { list: "Reminders" } }; },
     notes: function () { return { type: "notes", settings: { name: "" } }; },
     pets: function () { return { type: "pets", settings: { scene: "", names: true } }; },
-    photos: function () { return { type: "photos", settings: { seconds: 20, fit: "cover" } }; }
+    photos: function () { return { type: "photos", settings: { seconds: 20, fit: "cover" } }; },
+    weather: function () { return { type: "weather", settings: { place: "Wildwood, MO", lat: "38.64", lon: "-90.65", view: "both", units: "F" } }; }
   };
-  var SIZE = { clock: [4, 3], sticky: [4, 3], countdown: [4, 3], reminders: [4, 5], notes: [4, 5], pets: [4, 4], photos: [6, 6] };
+  var SIZE = { clock: [4, 3], sticky: [4, 3], countdown: [4, 3], reminders: [4, 5], notes: [4, 5], pets: [4, 4], photos: [6, 6], weather: [4, 5] };
   function copy(x) { return JSON.parse(JSON.stringify(x)); }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
@@ -121,8 +122,8 @@
     });
     return box;
   }
-  var NAMES = { clock: "Clock", sticky: "Note", countdown: "Countdown", photos: "Photos", reminders: "Reminders", notes: "Apple Note", pets: "Pets" };
-  var WEIGHT = { reminders: 2.5, notes: 2.5, pets: 2 };
+  var NAMES = { clock: "Clock", sticky: "Note", countdown: "Countdown", photos: "Photos", reminders: "Reminders", notes: "Apple Note", pets: "Pets", weather: "Weather" };
+  var WEIGHT = { reminders: 2.5, notes: 2.5, pets: 2, weather: 2.5 };
   function share(tiles, total) {
     // Split rows or columns between tiles, giving list tiles twice the room.
     var w = tiles.map(function (t) { return WEIGHT[t.type] || 1; });
@@ -266,6 +267,20 @@
         el("p", { class: "hint", text: "Must match the list name the iPhone shortcut sends." }));
     } else if (tile.type === "notes") {
       body.push(text(tile, "name", "Note name the iPhone shortcut sends"));
+    } else if (tile.type === "weather") {
+      var wv = el("select", { onchange: function () { s.view = wv.value; changed(); } }, [
+        el("option", { value: "both", text: "Right now, plus the days ahead" }),
+        el("option", { value: "hours", text: "Right now, plus the next hours" }),
+        el("option", { value: "now", text: "Right now only" }),
+        el("option", { value: "forecast", text: "Five-day forecast only" })
+      ]);
+      wv.value = s.view || "both";
+      var wu = el("select", { onchange: function () { s.units = wu.value; changed(); } },
+        [el("option", { value: "F", text: "Fahrenheit" }), el("option", { value: "C", text: "Celsius" })]);
+      wu.value = s.units || "F";
+      body.push(field("Show", wv), field("Temperature", wu), text(tile, "place", "Heading"),
+        el("div", { class: "row" }, [text(tile, "lat", "Latitude"), text(tile, "lon", "Longitude")]),
+        el("p", { class: "hint", text: "Set for ZIP 63005. To change the place, search its latitude and longitude and enter them here." }));
     } else if (tile.type === "pets") {
       var sc = el("select", { onchange: function () { s.scene = sc.value; changed(); } },
         [el("option", { value: "", text: "A different scene each day" })].concat(window.GHPets.scenes.map(function (x) {

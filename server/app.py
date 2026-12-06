@@ -10,6 +10,8 @@ import copy
 import shutil
 import threading
 import time
+import urllib.parse
+import urllib.request
 import uuid
 from pathlib import Path
 
@@ -195,6 +197,58 @@ def sync_notes():
     data["notes"][name] = {"text": text, "updated": int(time.time())}
     save_sync(data)
     return f"Sent the note \"{name}\" to the command center."
+
+
+WEATHER_CACHE = {}
+
+
+def fetch_weather(lat, lon):
+    """Current conditions, the next hours and the next days, in Fahrenheit and mph."""
+    sample = os.environ.get("GH_WEATHER_FILE")  # used only for testing without internet
+    if sample:
+        raw = json.loads(Path(sample).read_text(encoding="utf-8"))
+    else:
+        query = urllib.parse.urlencode({
+            "latitude": lat, "longitude": lon, "timezone": "auto", "forecast_days": 7,
+            "temperature_unit": "fahrenheit", "wind_speed_unit": "mph",
+            "current": "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day",
+            "hourly": "temperature_2m,weather_code,precipitation_probability,is_day",
+            "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+        })
+        with urllib.request.urlopen("https://api.open-meteo.com/v1/forecast?" + query, timeout=12) as resp:
+            raw = json.load(resp)
+    cur, hourly, daily = raw["current"], raw["hourly"], raw["daily"]
+    this_hour = cur["time"][:13]
+    start = next((i for i, t in enumerate(hourly["time"]) if t[:13] >= this_hour), 0)
+    hours = [{"time": hourly["time"][i], "temp": hourly["temperature_2m"][i], "code": hourly["weather_code"][i],
+              "pop": hourly["precipitation_probability"][i], "day": hourly["is_day"][i]}
+             for i in range(start + 1, min(start + 13, len(hourly["time"])))]
+    days = [{"date": daily["time"][i], "code": daily["weather_code"][i], "hi": daily["temperature_2m_max"][i],
+             "lo": daily["temperature_2m_min"][i], "pop": daily["precipitation_probability_max"][i]}
+            for i in range(len(daily["time"]))]
+    return {"updated": int(time.time()), "hours": hours, "days": days,
+            "current": {"temp": cur["temperature_2m"], "feels": cur["apparent_temperature"], "humidity": cur["relative_humidity_2m"],
+                        "code": cur["weather_code"], "wind": cur["wind_speed_10m"], "day": cur.get("is_day", 1)}}
+
+
+@app.get("/api/weather")
+def weather():
+    try:
+        lat = round(float(request.args.get("lat", "")), 3)
+        lon = round(float(request.args.get("lon", "")), 3)
+    except ValueError:
+        abort(400)
+    key, hit = (lat, lon), WEATHER_CACHE.get((lat, lon))
+    if hit and time.time() - hit[0] < 900:
+        return jsonify(hit[1])
+    try:
+        data = fetch_weather(lat, lon)
+    except Exception:  # no internet, or the weather service is down
+        if hit:
+            return jsonify(hit[1])
+        return jsonify(error="unavailable"), 503
+    WEATHER_CACHE[key] = (time.time(), data)
+    return jsonify(data)
 
 
 @app.post("/api/logo")

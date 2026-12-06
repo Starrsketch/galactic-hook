@@ -68,7 +68,11 @@
       return out;
     }
     var ry = p.lanky ? 35 : 30, hy = -(2 * ry) - 12;
-    out += '<path class="pa-tail" style="animation-delay:' + (o.delay || 0) + 's" d="M ' + (rx - 4) + " -8 C " + (rx + 24) + " -6, " + (rx + 28) + " -42, " + (rx + 14) + ' -50" fill="none" stroke="' + p.fur + '" stroke-width="8.5" stroke-linecap="round"/>';
+    if (o.tailUp) {
+      // Tail straight up, with the top half twitching.
+      out += '<path d="M ' + (rx - 6) + " -9 Q " + (rx + 14) + " -9 " + (rx + 14) + ' -30 L ' + (rx + 14) + ' -64" fill="none" stroke="' + p.fur + '" stroke-width="8.5" stroke-linecap="round"/>';
+      out += '<path class="pa-twitch" d="M ' + (rx + 14) + " -62 L " + (rx + 14) + ' -116" fill="none" stroke="' + p.fur + '" stroke-width="8.5" stroke-linecap="round"/>';
+    } else out += '<path class="pa-tail" style="animation-delay:' + (o.delay || 0) + 's" d="M ' + (rx - 4) + " -8 C " + (rx + 24) + " -6, " + (rx + 28) + " -42, " + (rx + 14) + ' -50" fill="none" stroke="' + p.fur + '" stroke-width="8.5" stroke-linecap="round"/>';
     out += '<ellipse cx="0" cy="' + -ry + '" rx="' + rx + '" ry="' + ry + '" fill="' + p.fur + '"/>';
     if (p.bib) out += '<ellipse cx="0" cy="' + (-ry - 6) + '" rx="13.5" ry="19" fill="' + WHITE + '"/>';
     var paw = p.socks ? WHITE : p.ear;
@@ -318,6 +322,44 @@
       out += put(538, G, 1.15, cat("mousse", "sit", { lid: true, delay: 1 })) + (n ? label(538, "Mousse") : "");
       out += '<g transform="translate(198 ' + G + ')"><g class="pa-corners"><g transform="scale(1.2)">' + demiHug() + "</g></g></g>";
       return out + (n ? label(300, "Demi") : "");
+    } }
+    ,
+    { id: "twitch", title: "Twitchy tail Mousse", draw: function (n) {
+      var out = heart(424, 120, 0) + heart(456, 176, 1.3) + heart(246, 150, 2.2);
+      out += put(178, G, 1.15, cat("demi", "sit", { delay: 1.5 })) + (n ? label(178, "Demi") : "");
+      out += put(330, G, 1.75, cat("mousse", "sit", { tailUp: true }), "pa-bob") + (n ? label(330, "Mousse") : "");
+      return out;
+    } },
+    { id: "princess", title: "Princess Josie", draw: function (n) {
+      var j = CATS.josie, stone = "#cfc6d8", line = "#b3a7c2", pink = "#f48fb1", out = "", i;
+      out += '<rect x="-3000" y="-3000" width="6600" height="6000" fill="#f9dfe8"/>';
+      out += '<g class="pa-cloud">';
+      [[300, 120], [760, 80], [1180, 140]].forEach(function (c) {
+        out += '<ellipse cx="' + c[0] + '" cy="' + c[1] + '" rx="44" ry="15" fill="#fff"/><ellipse cx="' + (c[0] - 20) + '" cy="' + (c[1] - 10) + '" rx="22" ry="14" fill="#fff"/><ellipse cx="' + (c[0] + 16) + '" cy="' + (c[1] - 13) + '" rx="26" ry="17" fill="#fff"/>';
+      });
+      out += "</g>";
+      out += '<ellipse cx="90" cy="' + (G + 2) + '" rx="220" ry="58" fill="#a9dccb"/><ellipse cx="520" cy="' + (G + 2) + '" rx="240" ry="44" fill="#bfe6d6"/>';
+      // The tower, drawn large so her window is the star of the scene.
+      out += '<g transform="translate(300 26) scale(1.45) translate(-300 -22)">';
+      out += '<rect x="246" y="170" width="108" height="' + (G - 160) + '" fill="' + stone + '"/>';
+      [[258, 200], [318, 218], [272, 240], [326, 262], [256, 276]].forEach(function (b) { out += '<rect x="' + b[0] + '" y="' + b[1] + '" width="22" height="9" rx="2" fill="' + line + '" opacity=".7"/>'; });
+      out += '<path d="M 280 ' + G + " L 280 274 A 20 20 0 0 1 320 274 L 320 " + G + ' Z" fill="#8a5a44"/><circle cx="313" cy="286" r="2.4" fill="#f9c66b"/>';
+      out += '<rect x="230" y="92" width="140" height="84" rx="4" fill="' + stone + '"/><rect x="226" y="170" width="148" height="10" rx="3" fill="' + line + '"/>';
+      out += '<path d="M 218 94 L 300 22 L 382 94 Z" fill="' + pink + '"/><path d="M 300 22 L 300 4" stroke="' + INK + '" stroke-width="2.5" stroke-linecap="round"/>';
+      out += '<path class="pa-flutter" d="M 300 4 L 270 11 L 300 18 Z" fill="#2fa69a"/>';
+      // Her window.
+      out += '<path d="M 272 170 L 272 132 A 28 28 0 0 1 328 132 L 328 170 Z" fill="#4a3b52"/>';
+      out += '<g class="pa-bob"><ellipse cx="300" cy="168" rx="11" ry="7" fill="' + WHITE + '"/><g transform="translate(300 146) scale(.84)">' + catFace(j, 0, 0, {}) +
+        // Her crown.
+        '<path d="M -13 -19 L -15 -33 L -7 -26 L 0 -36 L 7 -26 L 15 -33 L 13 -19 Z" fill="#f9c66b" stroke="#e0a63a" stroke-width="1.2" stroke-linejoin="round"/><circle cx="0" cy="-25" r="2.6" fill="' + pink + '"/></g></g>';
+      out += '<ellipse cx="287" cy="170" rx="7.5" ry="5" fill="' + j.fur + '"/><ellipse cx="313" cy="170" rx="7.5" ry="5" fill="' + j.fur + '"/>';
+      out += '<rect x="266" y="168" width="68" height="7" rx="3" fill="' + line + '"/>';
+      out += "</g>";
+      [[150, 120, 0], [452, 150, 0.9], [440, 62, 1.6], [130, 214, 2.2]].forEach(function (st) {
+        out += '<path class="pa-twinkle" style="animation-delay:' + st[2] + 's" d="M ' + st[0] + " " + (st[1] - 9) + " L " + (st[0] + 3) + " " + (st[1] - 3) + " L " + (st[0] + 9) + " " + st[1] + " L " + (st[0] + 3) + " " + (st[1] + 3) + " L " + st[0] + " " + (st[1] + 9) + " L " + (st[0] - 3) + " " + (st[1] + 3) + " L " + (st[0] - 9) + " " + st[1] + " L " + (st[0] - 3) + " " + (st[1] - 3) + ' Z" fill="#f9c66b"/>';
+      });
+      out += '<rect x="-3000" y="' + (G - 2) + '" width="6600" height="3000" fill="#8ed3c5"/>';
+      return out + (n ? label(300, "Josie") : "");
     } }
   ];
 
