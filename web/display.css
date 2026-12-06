@@ -95,7 +95,7 @@ body {
 .pa-tilt { animation-name: pa-tilt; animation-duration: 3.4s; }
 .pa-pulse { transform-origin: 50% 50% !important; animation-name: pa-pulse; animation-duration: 1.3s; }
 .pa-pant { transform-origin: 50% 0% !important; animation-name: pa-pant; animation-duration: .45s; }
-.pa-wag { transform-origin: 0% 100% !important; animation-name: pa-wag; animation-duration: .35s; }
+.pa-wag { transform-origin: 0% 100% !important; animation-name: pa-wag; animation-duration: .4s; }
 .pa-roll { transform-origin: 50% 50% !important; animation-name: pa-roll; animation-duration: 2.4s; }
 .pa-twinkle { transform-origin: 50% 50% !important; animation-name: pa-twinkle; animation-duration: 2.4s; }
 .pa-zzz { animation-name: pa-zzz; animation-duration: 3.6s; animation-timing-function: ease-out !important; }

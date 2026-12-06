@@ -77,38 +77,16 @@
     return out;
   }
 
-  // Soft locks of fur sweeping along part of an ellipse edge, so a coat reads as feathery.
-  // Locks lean in the direction the angle runs, so pass angles that run downward.
-  function tufts(cx, cy, rx, ry, a0, a1, n, len, droop, fill) {
-    var step = (a1 - a0) / n, d = "", i;
-    function pt(deg, extra, dy) {
-      var r = deg * Math.PI / 180;
-      return (cx + (rx + extra) * Math.cos(r)).toFixed(1) + " " + (cy + (ry + extra) * Math.sin(r) + (dy || 0)).toFixed(1);
-    }
-    d = "M " + pt(a0, -2);
-    for (i = 0; i < n; i++) {
-      var a = a0 + step * i, L = len * (i % 2 ? 0.7 : 1);
-      d += " Q " + pt(a + step * 0.25, L * 0.95, droop * 0.4) + " " + pt(a + step * 0.8, L, droop) +
-           " Q " + pt(a + step * 0.85, L * 0.2) + " " + pt(a + step, -2);
-    }
-    return '<path d="' + d + ' Z" fill="' + fill + '"/>';
-  }
   function shape(d, fill) { return '<path d="' + d + '" fill="' + fill + '" stroke="' + fill + '" stroke-width="1.6" stroke-linejoin="round"/>'; }
 
   function dogFace(hx, hy, o) {
     var d = DOG, out = "";
     [-1, 1].forEach(function (s) {
       function X(v) { return hx + s * v; }
-      // Ear that tips over at the end, with long feathering hanging from it.
-      out += shape("M " + X(9) + " " + (hy - 19) + " Q " + X(22) + " " + (hy - 34) + " " + X(36) + " " + (hy - 33) +
-        " Q " + X(47) + " " + (hy - 29) + " " + X(46) + " " + (hy - 18) + " Q " + X(49) + " " + (hy - 8) + " " + X(45) + " " + (hy + 1) +
-        " Q " + X(41) + " " + (hy - 6) + " " + X(39) + " " + (hy - 8) + " Q " + X(40) + " " + (hy + 1) + " " + X(35) + " " + (hy + 6) +
-        " Q " + X(33) + " " + (hy - 2) + " " + X(31) + " " + (hy - 5) + " Q " + X(30) + " " + (hy + 2) + " " + X(26) + " " + (hy + 5) +
-        " Q " + X(25) + " " + (hy - 3) + " " + X(21) + " " + (hy - 6) + " Z", d.dark);
-      out += shape("M " + X(17) + " " + (hy - 19) + " Q " + X(27) + " " + (hy - 29) + " " + X(36) + " " + (hy - 27) + " Q " + X(40) + " " + (hy - 21) + " " + X(36) + " " + (hy - 16) + " Q " + X(27) + " " + (hy - 12) + " " + X(22) + " " + (hy - 12) + " Z", "#a9715c");
+      // Smooth, upright ears that lean outward.
+      out += shape("M " + X(7) + " " + (hy - 17) + " Q " + X(18) + " " + (hy - 36) + " " + X(35) + " " + (hy - 33) + " Q " + X(40) + " " + (hy - 19) + " " + X(25) + " " + (hy - 5) + " Z", d.dark);
+      out += shape("M " + X(16) + " " + (hy - 19) + " Q " + X(22) + " " + (hy - 29) + " " + X(31) + " " + (hy - 28) + " Q " + X(33) + " " + (hy - 20) + " " + X(24) + " " + (hy - 11) + " Z", "#a9715c");
     });
-    out += shape("M " + (hx - 7) + " " + (hy - 21) + " Q " + (hx - 6) + " " + (hy - 28) + " " + (hx - 1) + " " + (hy - 30) + " Q " + (hx - 1) + " " + (hy - 25) + " " + (hx + 1) + " " + (hy - 23) + " Q " + (hx + 3) + " " + (hy - 28) + " " + (hx + 7) + " " + (hy - 28) + " Q " + (hx + 6) + " " + (hy - 24) + " " + (hx + 8) + " " + (hy - 20) + " Z", d.fur);
-    out += tufts(hx, hy, 27, 23, 8, 78, 3, 9, 3, d.fur) + tufts(hx, hy, 27, 23, 172, 102, 3, 9, 3, d.fur);
     out += '<ellipse cx="' + hx + '" cy="' + hy + '" rx="27" ry="23" fill="' + d.fur + '"/>';
     [-1, 1].forEach(function (s) {
       out += '<ellipse cx="' + (hx + s * 16) + '" cy="' + (hy + 9) + '" rx="8" ry="6" fill="' + d.tan + '"/>';
@@ -134,21 +112,18 @@
     var d = DOG, out = ""; o = o || {};
     if (pose === "loaf") {
       out += '<g class="pa-breathe" style="animation-delay:' + (o.delay || 0) + 's">';
-      out += tufts(6, -22, 44, 21, -42, 62, 4, 12, 3, d.fur);
-      out += '<ellipse cx="6" cy="-22" rx="44" ry="21" fill="' + d.fur + '"/>';
-      out += shape("M -38 -15 Q -37 -7 -32 -2 Q -30 -8 -27 -10 Q -25 -4 -20 0 Q -18 -7 -15 -10 Q -12 -5 -7 -2 Q -5 -9 -3 -16 C -10 -24, -32 -24, -38 -15 Z", WHITE);
+      out += '<path d="M 44 -12 C 60 -10, 62 -26, 52 -32" fill="none" stroke="' + d.fur + '" stroke-width="11" stroke-linecap="round"/>';
+      out += '<ellipse cx="6" cy="-21" rx="43" ry="21" fill="' + d.fur + '"/>';
+      out += '<ellipse cx="-20" cy="-10" rx="15" ry="9" fill="' + WHITE + '"/>';
       out += '<ellipse cx="-40" cy="-4" rx="8" ry="5" fill="' + WHITE + '"/><ellipse cx="-24" cy="-3" rx="8" ry="5" fill="' + WHITE + '"/>';
       out += dogFace(-24, -38, o) + "</g>";
       return out;
     }
-    // Feathered tail plume.
-    out += '<g class="pa-wag">' + shape("M 24 -10 Q 40 -31 51 -29 Q 47 -20 45 -16 Q 53 -15 55 -8 Q 47 -7 43 -5 Q 47 1 45 6 Q 34 3 26 -2 Z", d.fur) + "</g>";
-    out += tufts(0, -36, 32, 36, -52, 66, 5, 11, 3, d.fur) + tufts(0, -36, 32, 36, 232, 114, 5, 11, 3, d.fur);
-    out += '<ellipse cx="0" cy="-36" rx="32" ry="36" fill="' + d.fur + '"/>';
-    // White chest ruff that ends in points.
-    out += shape("M -15 -68 C -26 -58, -25 -42, -19 -31 Q -16 -24 -13 -18 Q -10 -24 -7 -27 Q -3 -19 0 -11 Q 3 -19 7 -27 Q 10 -24 13 -18 Q 16 -24 19 -31 C 25 -42, 26 -58, 15 -68 Z", WHITE);
-    out += '<ellipse cx="-13" cy="-5" rx="10" ry="6.5" fill="' + WHITE + '"/><ellipse cx="13" cy="-5" rx="10" ry="6.5" fill="' + WHITE + '"/>';
-    out += dogFace(0, -92, o);
+    out += '<path class="pa-wag" d="M 24 -9 C 44 -8, 48 -30, 38 -38" fill="none" stroke="' + d.fur + '" stroke-width="11" stroke-linecap="round"/>';
+    out += '<ellipse cx="0" cy="-35" rx="30" ry="35" fill="' + d.fur + '"/>';
+    out += '<ellipse cx="0" cy="-43" rx="17" ry="24" fill="' + WHITE + '"/>';
+    out += '<ellipse cx="-12" cy="-5" rx="9.5" ry="6" fill="' + WHITE + '"/><ellipse cx="12" cy="-5" rx="9.5" ry="6" fill="' + WHITE + '"/>';
+    out += dogFace(0, -90, o);
     return out;
   }
 
