@@ -108,6 +108,7 @@
       else out += '<g class="pa-blink" style="animation-delay:' + (o.delay || 0) + 's"><circle cx="' + x + '" cy="' + y + '" r="5.6" fill="#6b3d22"/><circle cx="' + x + '" cy="' + y + '" r="3.9" fill="' + d.eye + '"/><circle cx="' + (x + 1.7) + '" cy="' + (y - 2) + '" r="1.6" fill="#fff"/></g>';
     });
     out += '<ellipse cx="' + hx + '" cy="' + (hy + 10) + '" rx="5.6" ry="4.2" fill="' + d.nose + '"/>';
+    if (o.tongue) out += '<ellipse cx="' + hx + '" cy="' + (hy + 21.5) + '" rx="3.8" ry="5" fill="#f08a94"/>';
     out += '<path d="M ' + (hx - 5) + " " + (hy + 16.5) + " Q " + hx + " " + (hy + 20) + " " + (hx + 5) + " " + (hy + 16.5) + '" fill="none" stroke="' + d.line + '" stroke-width="1.5" stroke-linecap="round"/>';
     return out;
   }
@@ -125,14 +126,50 @@
       out += dogFace(-26, o.closed ? -46 : -54, o) + "</g>";
       return out;
     }
+    if (pose === "back") {
+      // On her back, belly up, paws in the air, looking at you upside down.
+      var leg = function (x, y, ang, delay) {
+        return '<g transform="translate(' + x + " " + y + ") rotate(" + ang + ')"><g class="pa-kick" style="animation-delay:' + delay + 's">' +
+          '<rect x="-5.5" y="-22" width="11" height="26" rx="5.5" fill="' + d.tan + '"/><ellipse cx="0" cy="-24" rx="7.5" ry="6" fill="' + WHITE + '"/></g></g>';
+      };
+      out += '<g class="pa-wobble">';
+      out += leg(-10, -36, -20, 0) + leg(42, -35, 24, 0.25);
+      out += '<ellipse cx="12" cy="-22" rx="44" ry="21" fill="' + d.fur + '"/>';
+      out += shape("M -22 -34 Q -16 -45 6 -44 Q 30 -44 40 -34 Q 36 -29 33 -30 Q 30 -23 25 -25 Q 20 -19 14 -23 Q 8 -17 2 -22 Q -4 -17 -9 -23 Q -14 -20 -17 -26 Q -22 -26 -22 -34 Z", WHITE);
+      out += leg(4, -37, -6, 0.4) + leg(30, -37, 12, 0.6);
+      out += '<g transform="rotate(166 -44 -25)">' + dogFace(-44, -25, { tongue: true }) + "</g></g>";
+      return out;
+    }
     // Big round body that narrows toward the neck.
     out += shape("M -37 -30 C -37 -60, -25 -82, 0 -82 C 25 -82, 37 -60, 37 -30 C 37 -8, 25 2, 0 2 C -25 2, -37 -8, -37 -30 Z", d.fur);
     out += '<ellipse cx="-14" cy="-11" rx="8" ry="8" fill="' + d.tan + '"/><ellipse cx="14" cy="-11" rx="8" ry="8" fill="' + d.tan + '"/>';
     out += shape("M -12 -76 C -24 -70, -27 -60, -25 -52 Q -31 -47 -30 -40 Q -27 -43 -24 -42 Q -29 -35 -27 -28 Q -24 -31 -21 -30 Q -24 -23 -21 -16 Q -18 -20 -15 -20 Q -13 -12 -9 -7 Q -7 -13 -5 -15 Q -3 -8 0 -3 " +
       "Q 3 -8 5 -15 Q 7 -13 9 -7 Q 13 -12 15 -20 Q 18 -20 21 -16 Q 24 -23 21 -30 Q 24 -31 27 -28 Q 29 -35 24 -42 Q 27 -43 30 -40 Q 31 -47 25 -52 C 27 -60, 24 -70, 12 -76 Z", WHITE);
     out += '<ellipse cx="-14" cy="-4.5" rx="10" ry="6" fill="' + WHITE + '"/><ellipse cx="14" cy="-4.5" rx="10" ry="6" fill="' + WHITE + '"/>';
+    if (pose === "treat") {
+      // Holding a treat up against her chest with both front paws.
+      out += '<path d="M -27 -56 Q -24 -44 -14 -41 M 27 -56 Q 24 -44 14 -41" fill="none" stroke="' + d.tan + '" stroke-width="10" stroke-linecap="round"/>';
+      out += '<g class="pa-wobble"><rect x="-19" y="-47" width="38" height="12" rx="6" fill="#b5533c"/><rect x="-14" y="-42.5" width="28" height="3" rx="1.5" fill="#e8a07c"/></g>';
+      out += '<ellipse cx="-15" cy="-41" rx="8" ry="6.2" fill="' + WHITE + '"/><ellipse cx="15" cy="-41" rx="8" ry="6.2" fill="' + WHITE + '"/>';
+    }
     out += dogFace(0, -94, o);
     return out;
+  }
+
+  // Demi with both front paws wrapped around a door post on her left.
+  function demiHug() {
+    var p = CATS.demi, out = "";
+    out += '<path class="pa-tail" d="M 22 -8 C 50 -6, 54 -42, 40 -50" fill="none" stroke="' + p.fur + '" stroke-width="8.5" stroke-linecap="round"/>';
+    out += '<g transform="rotate(-6 2 0)"><ellipse cx="2" cy="-30" rx="24" ry="30" fill="' + p.fur + '"/><ellipse cx="-1" cy="-36" rx="12.5" ry="18" fill="' + WHITE + '"/></g>';
+    out += '<ellipse cx="-6" cy="-3.5" rx="7" ry="4.6" fill="' + WHITE + '"/><ellipse cx="13" cy="-3.5" rx="7" ry="4.6" fill="' + WHITE + '"/>';
+    out += '<path d="M -6 -53 Q -20 -60 -30 -56 M -6 -40 Q -20 -41 -30 -38" fill="none" stroke="' + p.fur + '" stroke-width="9" stroke-linecap="round"/>';
+    out += '<ellipse cx="-33" cy="-56" rx="7.5" ry="5.4" fill="' + WHITE + '"/><ellipse cx="-33" cy="-38" rx="7.5" ry="5.4" fill="' + WHITE + '"/>';
+    out += '<g transform="rotate(-12 -4 -58)">' + catFace(p, -4, -75, { closed: true }) + "</g>";
+    return out;
+  }
+  function heart(x, y, delay) {
+    return '<path class="pa-zzz" style="animation-delay:' + delay + 's" opacity="0" d="M ' + x + " " + (y + 6) + " C " + (x - 13) + " " + (y - 6) + ", " + (x - 5) + " " + (y - 14) + ", " + x + " " + (y - 6) +
+      " C " + (x + 5) + " " + (y - 14) + ", " + (x + 13) + " " + (y - 6) + ", " + x + " " + (y + 6) + ' Z" fill="#e8607a"/>';
   }
 
   function put(x, y, s, inner, cls, delay) {
@@ -253,6 +290,34 @@
       });
       out += "</g></g>";
       return out + (n ? '<text x="300" y="352" text-anchor="middle" font-size="15" font-weight="700" fill="#fffaf2">Josie</text>' : "");
+    } }
+    ,
+    { id: "belly", title: "Belly rubs, please", draw: function (n) {
+      var out = heart(210, 150, 0) + heart(300, 120, 1.2) + heart(390, 150, 2.4);
+      out += put(292, G, 1.9, dog("back", {}));
+      return out + (n ? label(300, "Olive") : "");
+    } },
+    { id: "treat", title: "Belly Bellies!", draw: function (n) {
+      var out = "";
+      [[196, 150, 0], [404, 138, 0.8], [176, 222, 1.6], [424, 214, 0.4]].forEach(function (s) {
+        out += '<path class="pa-twinkle" style="animation-delay:' + s[2] + 's" d="M ' + s[0] + " " + (s[1] - 10) + " L " + (s[0] + 3) + " " + (s[1] - 3) + " L " + (s[0] + 10) + " " + s[1] + " L " + (s[0] + 3) + " " + (s[1] + 3) + " L " + s[0] + " " + (s[1] + 10) + " L " + (s[0] - 3) + " " + (s[1] + 3) + " L " + (s[0] - 10) + " " + s[1] + " L " + (s[0] - 3) + " " + (s[1] - 3) + ' Z" fill="#f28c38"/>';
+      });
+      // The treat bag.
+      out += '<g transform="translate(470 ' + G + ')"><path d="M -32 0 L -28 -74 L -34 -86 L 34 -86 L 28 -74 L 32 0 Z" fill="#2fa69a"/><rect x="-34" y="-92" width="68" height="9" rx="3" fill="#23867f"/>' +
+        '<rect x="-24" y="-60" width="48" height="36" rx="8" fill="#fffaf2"/>' +
+        '<text x="0" y="-45" text-anchor="middle" font-size="10.5" font-weight="800" fill="' + INK + '">BELLY</text><text x="0" y="-32" text-anchor="middle" font-size="10.5" font-weight="800" fill="' + INK + '">BELLIES</text></g>';
+      out += put(290, G, 1.6, dog("treat", {}), "pa-bob");
+      return out + (n ? label(290, "Olive") : "");
+    } },
+    { id: "corners", title: "Hugging corners", draw: function (n) {
+      var out = "", cream = "#c98a5c", edge = "#a96d43";
+      // A doorway: hallway beyond, then the frame.
+      out += '<rect x="172" y="78" width="256" height="' + (G - 84) + '" fill="#efbf9c"/><rect x="172" y="' + (G - 40) + '" width="256" height="34" fill="#e3a678"/>';
+      out += '<rect x="138" y="56" width="324" height="24" rx="4" fill="' + cream + '" stroke="' + edge + '" stroke-width="1.5"/>';
+      out += '<rect x="150" y="78" width="22" height="' + (G - 78) + '" fill="' + cream + '" stroke="' + edge + '" stroke-width="1.5"/><rect x="428" y="78" width="22" height="' + (G - 78) + '" fill="' + cream + '" stroke="' + edge + '" stroke-width="1.5"/>';
+      out += put(538, G, 1.15, cat("mousse", "sit", { lid: true, delay: 1 })) + (n ? label(538, "Mousse") : "");
+      out += '<g transform="translate(198 ' + G + ')"><g class="pa-corners"><g transform="scale(1.2)">' + demiHug() + "</g></g></g>";
+      return out + (n ? label(300, "Demi") : "");
     } }
   ];
 

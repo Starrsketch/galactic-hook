@@ -125,6 +125,11 @@ body {
 @keyframes pa-drive { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.6px); } }
 @keyframes pa-flutter { 0%, 100% { transform: rotate(-4deg) scaleY(1); } 50% { transform: rotate(5deg) scaleY(.88); } }
 
+.pa-kick { animation-name: pa-kick; animation-duration: .7s; }
+.pa-corners { transform-box: view-box !important; transform-origin: 0 0 !important; animation-name: pa-corners; animation-duration: 6s; }
+@keyframes pa-kick { 0%, 100% { transform: rotate(-11deg); } 50% { transform: rotate(11deg); } }
+@keyframes pa-corners { 0%, 28% { transform: translateX(0) scaleX(1); } 29% { transform: translateX(0) scaleX(-1); } 50%, 78% { transform: translateX(204px) scaleX(-1); } 79% { transform: translateX(204px) scaleX(1); } 100% { transform: translateX(0) scaleX(1); } }
+
 /* ---- quiet hours ---- */
 #night { position: fixed; inset: 0; z-index: 50; background: #000; opacity: 0; pointer-events: none; transition: opacity 3s ease;
   display: flex; align-items: center; justify-content: center; }
