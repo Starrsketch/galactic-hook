@@ -272,6 +272,15 @@ def command():
     return jsonify(reply=reply, changed=changed)
 
 
+@app.post("/api/listening")
+def listening():
+    """The microphone heard the wake phrase and is waiting for the request."""
+    sync = load_sync()
+    sync["voice"] = {"heard": "Okay Cosmo", "reply": "Listening…", "at": int(time.time())}
+    save_sync(sync)
+    return jsonify(ok=True)
+
+
 @app.post("/api/logo")
 def set_logo():
     ensure_data()
