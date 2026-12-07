@@ -25,9 +25,16 @@ MODEL_DIR = DATA_DIR / "vosk-model"
 SERVER = os.environ.get("GH_SERVER", "http://localhost:8080")
 FOLLOW_UP_SECONDS = 8
 
-# Spellings the recognizer may produce for "Cosmo". Add more here if the log shows other mishearings.
-NAMES = ["cosmo", "cosmos", "cozmo", "cosimo", "kosmo", "cosmic", "cuzco", "costco", "cause mo", "cos mo", "because mo"]
-WAKE = re.compile(r"\b(?:okay|ok|o k|hey|oh kay|a k)?\s*(?:" + "|".join(re.escape(n) for n in NAMES) + r")\b[\s,.!?]*", re.I)
+# The basic recognizer does not know the word "Cosmo", so it writes what it sounds like.
+# One-word spellings count on their own. Two-word mishearings such as "cause more" only
+# count right after "okay" or "hey", so ordinary talk like "because my" does not wake it.
+ONE_WORD = ["cosmo", "cosmos", "cozmo", "cosimo", "kosmo", "cosmic", "cuzco", "costco", "cosmopolitan"]
+FIRST = ["cos", "cause", "coz", "cuz", "because", "cars", "cas", "kos", "cost", "costs", "caused", "calls", "cosy", "cozy", "kaz", "gauze", "goes"]
+SECOND = ["mo", "more", "moe", "mow", "mole", "mode", "most", "mall", "ma", "mom", "mow", "no", "know", "though", "bow", "my", "me", "mill"]
+HELLO = r"(?:okay|ok|o k|hey|oh kay|a k|oh k|k)"
+WAKE = re.compile(
+    r"\b(?:" + HELLO + r"\s+)?(?:" + "|".join(ONE_WORD) + r")\b[\s,.!?]*"
+    r"|\b" + HELLO + r"\s+(?:" + "|".join(FIRST) + r")\s+(?:" + "|".join(SECOND) + r")\b[\s,.!?]*", re.I)
 
 
 def log(*parts):
