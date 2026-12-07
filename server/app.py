@@ -275,8 +275,10 @@ def command():
 @app.post("/api/listening")
 def listening():
     """The microphone heard the wake phrase and is waiting for the request."""
+    body = incoming()
     sync = load_sync()
-    sync["voice"] = {"heard": "Okay Cosmo", "reply": "Listening…", "at": int(time.time())}
+    sync["voice"] = {"heard": str(body.get("heard") or "Okay Cosmo")[:200], "reply": str(body.get("reply") or "Listening…")[:60],
+                     "at": int(time.time())}
     save_sync(sync)
     return jsonify(ok=True)
 

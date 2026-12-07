@@ -26,9 +26,10 @@
   // A banner that shows what the assistant heard and did, for a few seconds.
   var lastSaid = 0, saidTimer = null;
   function showSaid(v) {
-    if (!v || !v.at || v.at === lastSaid) return;
+    var mark = v && v.at ? v.at + "|" + v.reply : 0;
+    if (!mark || mark === lastSaid) return;
     var fresh = lastSaid !== 0 || Date.now() / 1000 - v.at < 15;
-    lastSaid = v.at;
+    lastSaid = mark;
     if (!fresh || isPreview) return;
     var box = document.getElementById("said");
     box.firstChild.textContent = "\u201c" + (v.heard || "") + "\u201d";
@@ -300,5 +301,5 @@
   }
 
   refresh();
-  setInterval(refresh, 2000);
+  setInterval(refresh, 1000);
 })();

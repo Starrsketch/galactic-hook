@@ -82,7 +82,7 @@ class Whisper:
             return
         try:
             from faster_whisper import WhisperModel
-            self.model = WhisperModel(os.environ.get("GH_WHISPER_MODEL", "base.en"), device="cpu", compute_type="int8")
+            self.model = WhisperModel(os.environ.get("GH_WHISPER_MODEL", "tiny.en"), device="cpu", compute_type="int8")
             log("Using Whisper for requests.")
         except Exception as err:  # not installed, or could not load
             log("Whisper not available, using the basic recognizer:", type(err).__name__)
@@ -109,7 +109,13 @@ def level(pcm):
 
 
 def handle(said, pcm, whisper):
+    began = time.time()
+    try:  # show right away that the request was caught
+        post("/api/listening", {"heard": said, "reply": "Thinking…"})
+    except Exception:
+        pass
     better = whisper.text(pcm)
+    heard_at = time.time()
     if better:
         found, rest = find_wake(better)
         said = rest if found and rest else (better if not found else said)
@@ -119,7 +125,7 @@ def handle(said, pcm, whisper):
     log("Request:", said)
     try:
         reply = post("/api/command", {"text": said}).get("reply", "")
-        log("Cosmo:", reply)
+        log("Cosmo:", reply, f"(speech {heard_at - began:.1f}s, thinking {time.time() - heard_at:.1f}s)")
     except Exception as err:
         log("Could not reach the command center:", err)
 
@@ -148,7 +154,11 @@ def main():
             del buffer[: len(buffer) - RATE * 2 * 20]
         if test:
             peak = max(peak, level(chunk))
-        if rec.AcceptWaveform(chunk):          # a pause: one utterance is complete
+        final = rec.AcceptWaveform(chunk)
+        if not final and len(buffer) > RATE:    # during silence keep only the last half second
+            if not json.loads(rec.PartialResult()).get("partial"):
+                del buffer[: len(buffer) - RATE]
+        if final:                              # a pause: one utterance is complete
             text = json.loads(rec.Result()).get("text", "").strip()
             pcm, buffer = bytes(buffer), bytearray()
             if test:
