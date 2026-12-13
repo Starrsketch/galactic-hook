@@ -359,13 +359,23 @@
     font.value = t.font || "Poppins";
     var rad = el("input", { type: "range", min: "0", max: "60", step: "2" }); rad.value = t.radius != null ? t.radius : 28;
     rad.addEventListener("input", function () { t.radius = +rad.value; changed(); });
+    var fxc = cfg.fx = cfg.fx || { mode: "auto" };
+    var fx = el("select", { onchange: function () { fxc.mode = fx.value; changed(); } }, [
+      el("option", { value: "auto", text: "Automatic: only when it is raining or snowing" }),
+      el("option", { value: "off", text: "Off" }),
+      el("option", { value: "rain", text: "Always show rain (to preview)" }),
+      el("option", { value: "snow", text: "Always show snow (to preview)" })
+    ]);
+    fx.value = fxc.mode || "auto";
     var stars = el("input", { type: "checkbox" }); stars.checked = t.stars !== false;
     stars.addEventListener("change", function () { t.stars = stars.checked; changed(); });
     p.appendChild(el("div", { class: "card" }, [
       el("h2", { text: "Style" }),
       field("Lettering", font),
       field("Corner roundness", rad),
-      el("div", { class: "switch" }, [el("span", { text: "Stars in the background" }), stars])
+      el("div", { class: "switch" }, [el("span", { text: "Stars in the background" }), stars]),
+      field("Rain and snow in the background", fx),
+      el("p", { class: "hint", text: "Automatic follows the real weather for Wildwood, or for the Weather tile's location if there is one. Pick rain or snow to see how each looks." })
     ]));
     var logoIn = el("input", { type: "file", accept: "image/jpeg,image/png,image/webp", id: "logoPick", onchange: function (e) {
       var f = e.target.files[0]; if (!f) return;

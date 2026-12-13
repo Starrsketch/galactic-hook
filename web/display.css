@@ -175,3 +175,13 @@ body {
 #said.on { opacity: 1; transform: translate(-50%, 0); }
 #said small { display: block; font-size: 2.2vh; opacity: .75; margin-bottom: .6vh; }
 #said b { font-size: 3.4vh; font-weight: 700; }
+
+/* ---- rain and snow drifting behind the tiles ---- */
+#wxfx { position: fixed; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 4s ease; }
+#wxfx.on { opacity: 1; }
+#wxfx i { position: absolute; top: -12vh; will-change: transform; animation-timing-function: linear; animation-iteration-count: infinite; }
+#wxfx.rain i { width: 2px; height: 9vh; border-radius: 2px; background: linear-gradient(to bottom, transparent, var(--accent2)); animation-name: fx-rain; }
+#wxfx.snow i { border-radius: 50%; background: #fff; animation-name: fx-snow; }
+@keyframes fx-rain { from { transform: translate3d(0, 0, 0) rotate(12deg); } to { transform: translate3d(-26vh, 125vh, 0) rotate(12deg); } }
+@keyframes fx-snow { 0% { transform: translate3d(0, 0, 0); } 25% { transform: translate3d(2.5vw, 31vh, 0); } 50% { transform: translate3d(-1vw, 62vh, 0); }
+  75% { transform: translate3d(2vw, 93vh, 0); } 100% { transform: translate3d(0, 125vh, 0); } }

@@ -59,6 +59,39 @@
     }
   }
 
+  // Rain or snow behind the tiles when it is actually raining or snowing outside.
+  var fxKind = "", fxCfg = null, fxPlace = null;
+  function drawFx(kind, heavy) {
+    var box = document.getElementById("wxfx");
+    var key = kind ? kind + (heavy ? "+" : "") : "";
+    if (key === fxKind) return;
+    fxKind = key; box.className = kind ? kind + " on" : ""; box.textContent = "";
+    if (!kind) return;
+    var seed = 11, n = kind === "rain" ? (heavy ? 70 : 40) : (heavy ? 80 : 45);
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    for (var i = 0; i < n; i++) {
+      var p = document.createElement("i"), s = "left:" + (rnd() * 125 - 2) + "%;";
+      if (kind === "rain") s += "opacity:" + (0.12 + rnd() * 0.2) + ";animation-duration:" + (0.9 + rnd() * 0.8) + "s;animation-delay:-" + rnd() * 2 + "s";
+      else { var d = 3 + rnd() * 6; s += "width:" + d + "px;height:" + d + "px;opacity:" + (0.25 + rnd() * 0.4) + ";animation-duration:" + (9 + rnd() * 10) + "s;animation-delay:-" + rnd() * 19 + "s"; }
+      p.style.cssText = s; box.appendChild(p);
+    }
+  }
+  function fxTick() {
+    var mode = (fxCfg && fxCfg.mode) || "auto";
+    if (mode === "off") return drawFx("");
+    if (mode === "rain" || mode === "snow") return drawFx(mode, false);
+    if (!fxPlace) return drawFx("");
+    fetch("/api/weather?lat=" + encodeURIComponent(fxPlace.lat) + "&lon=" + encodeURIComponent(fxPlace.lon), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (w) {
+        var c = w && w.current ? w.current.code : -1;
+        if ((c >= 71 && c <= 77) || c === 85 || c === 86) drawFx("snow", c === 75 || c === 86);
+        else if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) drawFx("rain", c === 65 || c === 82 || c >= 95);
+        else drawFx("");
+      }).catch(function () { /* keep whatever is showing */ });
+  }
+  setInterval(fxTick, 300000);
+
   function applyTheme(cfg) {
     var t = cfg.theme || {}, g = cfg.grid || {}, r = document.documentElement.style;
     var map = { "--bg": t.background, "--bg2": t.backgroundAccent, "--tile": t.tile,
@@ -266,6 +299,10 @@
     tickers.forEach(clearInterval); tickers = [];
     var cfg = state.config || {};
     quiet = cfg.quiet || null;
+    var wt = (cfg.tiles || []).filter(function (t) { return t.type === "weather" && t.settings && t.settings.lat && t.settings.lon; })[0];
+    fxCfg = cfg.fx || null;
+    fxPlace = wt ? { lat: wt.settings.lat, lon: wt.settings.lon } : { lat: (fxCfg && fxCfg.lat) || "38.64", lon: (fxCfg && fxCfg.lon) || "-90.65" };
+    fxTick();
     hour12 = !(cfg.tiles || []).some(function (t) { return t.type === "clock" && t.settings && t.settings.hour12 === false; });
     quietTick();
     applyTheme(cfg);
