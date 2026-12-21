@@ -133,6 +133,11 @@ body {
 .pa-twitch { animation-name: pa-twitch; animation-duration: 2.2s; animation-timing-function: linear !important; }
 @keyframes pa-twitch { 0%, 55%, 100% { transform: rotate(0); } 61% { transform: rotate(8deg); } 67% { transform: rotate(-8deg); } 73% { transform: rotate(7deg); } 79% { transform: rotate(-7deg); } 85% { transform: rotate(5deg); } 91% { transform: rotate(-4deg); } }
 
+.pa-swing { transform-origin: 50% 0% !important; animation-name: pa-swing; animation-duration: 2.4s; }
+.pa-fall { animation-name: pa-fall; animation-timing-function: linear !important; }
+@keyframes pa-swing { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+@keyframes pa-fall { from { transform: translateY(0); } to { transform: translateY(104px); } }
+
 /* ---- weather tile ---- */
 .weather .pad { justify-content: flex-start; padding: 6cqw 6cqw 4cqw; }
 .weather .kicker { font-size: clamp(15px, 3.4cqw, 24px); }

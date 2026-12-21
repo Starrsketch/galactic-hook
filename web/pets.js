@@ -187,6 +187,18 @@
   }
   var G = 306; // floor line the pets sit on
 
+  // A Santa hat. dx, dy move it from a sitting cat's head to wherever this pet's head is.
+  function santaHat(dx, dy, size) {
+    return '<g transform="translate(' + (dx || 0) + " " + (dy || 0) + ") rotate(-7 0 -90) scale(" + (size || 1) + ')" style="transform-origin:0 -90px">' +
+      '<path d="M -12 -91 Q -6 -120 15 -113 Q 7 -105 12 -91 Z" fill="#d8413a"/>' +
+      '<rect x="-15" y="-95" width="30" height="8.5" rx="4.25" fill="#fffaf2"/><circle cx="16" cy="-113" r="5" fill="#fffaf2"/></g>';
+  }
+  function gift(x, w, h, box, ribbon) {
+    return '<g transform="translate(' + x + " " + G + ')"><rect x="' + (-w / 2) + '" y="' + (-h) + '" width="' + w + '" height="' + h + '" rx="3" fill="' + box + '"/>' +
+      '<rect x="-3.5" y="' + (-h) + '" width="7" height="' + h + '" fill="' + ribbon + '"/><rect x="' + (-w / 2) + '" y="' + (-h / 2 - 3) + '" width="' + w + '" height="6" fill="' + ribbon + '"/>' +
+      '<path d="M 0 ' + (-h) + " q -12 -14 -15 -3 q 4 6 15 3 q 12 -14 15 -3 q -4 6 -15 3" + '" fill="' + ribbon + '"/></g>';
+  }
+
   var SCENES = [
     { id: "nap", title: "Nap o'clock", draw: function (n) {
       var xs = { blackie: 72, josie: 182, olive: 305, mousse: 432, demi: 535 }, out = "";
@@ -361,12 +373,43 @@
       out += '<rect x="-3000" y="' + (G - 2) + '" width="6600" height="3000" fill="#8ed3c5"/>';
       return out + (n ? label(300, "Josie") : "");
     } }
+    ,
+    { id: "christmas", title: "Merry Christmas from the crew", draw: function (n) {
+      var out = "", i, green = "#2f8f6b", green2 = "#3aa57d", tx = 462;
+      // A window with snow falling outside.
+      out += '<rect x="52" y="62" width="112" height="96" rx="6" fill="#2b3f63"/><clipPath id="xmas-win"><rect x="56" y="66" width="104" height="88" rx="3"/></clipPath><g clip-path="url(#xmas-win)">';
+      for (i = 0; i < 12; i++) out += '<circle class="pa-fall" style="animation-delay:-' + (i * 0.55) + "s;animation-duration:" + (4.5 + (i % 4)) + 's" cx="' + (62 + (i * 37) % 96) + '" cy="58" r="' + (1.6 + (i % 3) * 0.7) + '" fill="#fff"/>';
+      out += '</g><rect x="52" y="62" width="112" height="96" rx="6" fill="none" stroke="#fffaf2" stroke-width="5"/><path d="M 108 62 V 158 M 52 110 H 164" stroke="#fffaf2" stroke-width="4"/>';
+      // The tree.
+      out += '<rect x="' + (tx - 9) + '" y="' + (G - 34) + '" width="18" height="34" fill="#8a5a44"/>';
+      out += '<path d="M ' + tx + " 64 L " + (tx + 44) + " 132 L " + (tx - 44) + ' 132 Z" fill="' + green2 + '"/><path d="M ' + tx + " 104 L " + (tx + 64) + " 204 L " + (tx - 64) + ' 204 Z" fill="' + green + '"/><path d="M ' + tx + " 160 L " + (tx + 86) + " " + (G - 26) + " L " + (tx - 86) + " " + (G - 26) + ' Z" fill="' + green2 + '"/>';
+      [[-14, 112, "#f28c38"], [18, 124, "#f48fb1"], [-34, 176, "#7fd4ca"], [6, 168, "#fffaf2"], [38, 190, "#f28c38"], [-52, 246, "#f48fb1"], [-12, 232, "#f9c66b"], [30, 250, "#7fd4ca"], [62, 262, "#fffaf2"]].forEach(function (o) {
+        out += '<circle cx="' + (tx + o[0]) + '" cy="' + o[1] + '" r="6.5" fill="' + o[2] + '"/>';
+      });
+      [[6, 96], [-26, 150], [30, 152], [-46, 214], [12, 206], [50, 226], [-66, 268], [-24, 264], [8, 272], [46, 270]].forEach(function (l, k) {
+        out += '<circle class="pa-twinkle" style="animation-delay:' + (k * 0.37) + 's" cx="' + (tx + l[0]) + '" cy="' + l[1] + '" r="3.4" fill="#fff3a0"/>';
+      });
+      out += '<path class="pa-pulse" d="M ' + tx + " 44 L " + (tx + 5) + " 57 L " + (tx + 19) + " 58 L " + (tx + 8) + " 67 L " + (tx + 12) + " 81 L " + tx + " 73 L " + (tx - 12) + " 81 L " + (tx - 8) + " 67 L " + (tx - 19) + " 58 L " + (tx - 5) + ' 57 Z" fill="#f9c66b"/>';
+      // An ornament on a low branch for Demi to bat at.
+      out += '<g transform="translate(' + (tx - 50) + ' 204)"><g class="pa-swing"><path d="M 0 0 V 22" stroke="#8a5a44" stroke-width="1.6"/><circle cx="0" cy="30" r="8.5" fill="#d8413a"/><circle cx="-2.5" cy="27" r="2.2" fill="#fff" opacity=".7"/></g></g>';
+      out += gift(548, 44, 34, "#d8413a", "#fffaf2") + gift(520, 30, 22, "#7fd4ca", "#f28c38");
+      // The crew, each in a Santa hat.
+      out += put(64, G, 1.12, cat("blackie", "loaf", { closed: true }) + santaHat(-18, 40)) + zzz(52, G - 96, 0.5) + (n ? label(64, "Blackie") : "");
+      out += put(164, G, 1.02, cat("josie", "sit", { delay: 2 }) + santaHat()) + (n ? label(164, "Josie") : "");
+      out += put(262, G, 1.12, dog("sit", {}) + santaHat(0, -23, 1.12), "pa-bob") + (n ? label(262, "Olive") : "");
+      out += put(356, G, 1.12, cat("demi", "sit", { delay: 1 }) + santaHat(), "pa-hop", 0.4) + (n ? label(356, "Demi") : "");
+      out += put(468, G, 1.12, cat("mousse", "sit", { delay: 3 }) + santaHat()) + (n ? label(468, "Mousse") : "");
+      return out;
+    } }
   ];
 
   function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); }
 
   function svg(settings) {
-    var scene = SCENES.filter(function (s) { return s.id === settings.scene; })[0] || SCENES[today() % SCENES.length];
+    // Around Christmas the daily pick leans festive: every other day from Dec 15, and always on the 24th and 25th.
+    var now = new Date(), day = now.getDate(), festive = now.getMonth() === 11 && (day === 24 || day === 25 || (day >= 15 && day <= 26 && day % 2 === 0));
+    var pick = settings.scene || (festive ? "christmas" : "");
+    var scene = SCENES.filter(function (s) { return s.id === pick; })[0] || SCENES[today() % SCENES.length];
     var names = settings.names !== false;
     return '<svg class="pets-svg" viewBox="0 0 600 360" preserveAspectRatio="xMidYMax meet" overflow="visible" xmlns="http://www.w3.org/2000/svg">' +
       '<rect x="-3000" y="-3000" width="6600" height="' + (3000 + G - 6) + '" fill="' + WALL + '"/>' +
