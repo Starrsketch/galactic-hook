@@ -61,34 +61,51 @@
 
   // Rain or snow behind the tiles when it is actually raining or snowing outside.
   var fxKind = "", fxCfg = null, fxPlace = null;
-  function drawFx(kind, heavy) {
+  // kind: "rain", "snow" or "storm" (heavy rain with lightning). level: 1 light, 2 steady, 3 heavy.
+  function drawFx(kind, level) {
     var box = document.getElementById("wxfx");
-    var key = kind ? kind + (heavy ? "+" : "") : "";
+    var key = kind ? kind + level : "";
     if (key === fxKind) return;
-    fxKind = key; box.className = kind ? kind + " on" : ""; box.textContent = "";
+    fxKind = key; box.textContent = "";
+    box.className = !kind ? "" : (kind === "snow" ? "snow on" : "rain on" + (kind === "storm" ? " storm" : ""));
     if (!kind) return;
-    var seed = 11, n = kind === "rain" ? (heavy ? 70 : 40) : (heavy ? 80 : 45);
+    if (kind === "storm") level = 3;
+    var rain = kind !== "snow", seed = 11, n = (rain ? [0, 22, 42, 85] : [0, 24, 48, 95])[level];
     function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
     for (var i = 0; i < n; i++) {
       var p = document.createElement("i"), s = "left:" + (rnd() * 125 - 2) + "%;";
-      if (kind === "rain") s += "opacity:" + (0.12 + rnd() * 0.2) + ";animation-duration:" + (0.9 + rnd() * 0.8) + "s;animation-delay:-" + rnd() * 2 + "s";
-      else { var d = 3 + rnd() * 6; s += "width:" + d + "px;height:" + d + "px;opacity:" + (0.25 + rnd() * 0.4) + ";animation-duration:" + (9 + rnd() * 10) + "s;animation-delay:-" + rnd() * 19 + "s"; }
+      if (rain) {
+        var fast = [0, 1.3, 0.95, 0.6][level];
+        s += "opacity:" + ([0, 0.1, 0.13, 0.17][level] + rnd() * 0.2) + ";height:" + [0, 6, 9, 12][level] + "vh;animation-duration:" + (fast + rnd() * fast * 0.8) + "s;animation-delay:-" + rnd() * 2 + "s";
+      } else {
+        var d = [0, 2.5, 3, 3.5][level] + rnd() * [0, 4, 6, 8][level], slow = [0, 14, 9, 5.5][level];
+        s += "width:" + d + "px;height:" + d + "px;opacity:" + (0.25 + rnd() * 0.4) + ";animation-duration:" + (slow + rnd() * slow) + "s;animation-delay:-" + rnd() * slow * 2 + "s";
+      }
       p.style.cssText = s; box.appendChild(p);
     }
+    if (kind === "storm") box.appendChild(document.createElement("b"));  // the lightning layer
+  }
+  var FX_PREVIEW = { rain: ["rain", 2], "rain-light": ["rain", 1], "rain-heavy": ["rain", 3], storm: ["storm", 3],
+    snow: ["snow", 2], "snow-light": ["snow", 1], "snow-heavy": ["snow", 3] };
+  function fxFromCode(c) {
+    if (c >= 95) return ["storm", 3];
+    if (c === 65 || c === 67 || c === 82) return ["rain", 3];
+    if (c === 55 || c === 57 || c === 63 || c === 66 || c === 81) return ["rain", 2];
+    if (c === 51 || c === 53 || c === 56 || c === 61 || c === 80) return ["rain", 1];
+    if (c === 75 || c === 86) return ["snow", 3];
+    if (c === 73) return ["snow", 2];
+    if (c === 71 || c === 77 || c === 85) return ["snow", 1];
+    return ["", 0];
   }
   function fxTick() {
     var mode = (fxCfg && fxCfg.mode) || "auto";
-    if (mode === "off") return drawFx("");
-    if (mode === "rain" || mode === "snow") return drawFx(mode, false);
-    if (!fxPlace) return drawFx("");
+    if (mode === "off") return drawFx("", 0);
+    if (FX_PREVIEW[mode]) return drawFx(FX_PREVIEW[mode][0], FX_PREVIEW[mode][1]);
+    if (!fxPlace) return drawFx("", 0);
     fetch("/api/weather?lat=" + encodeURIComponent(fxPlace.lat) + "&lon=" + encodeURIComponent(fxPlace.lon), { cache: "no-store" })
       .then(function (r) { return r.json(); })
-      .then(function (w) {
-        var c = w && w.current ? w.current.code : -1;
-        if ((c >= 71 && c <= 77) || c === 85 || c === 86) drawFx("snow", c === 75 || c === 86);
-        else if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) drawFx("rain", c === 65 || c === 82 || c >= 95);
-        else drawFx("");
-      }).catch(function () { /* keep whatever is showing */ });
+      .then(function (w) { var f = fxFromCode(w && w.current ? w.current.code : -1); drawFx(f[0], f[1]); })
+      .catch(function () { /* keep whatever is showing */ });
   }
   setInterval(fxTick, 300000);
 

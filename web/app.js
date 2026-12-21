@@ -363,8 +363,13 @@
     var fx = el("select", { onchange: function () { fxc.mode = fx.value; changed(); } }, [
       el("option", { value: "auto", text: "Automatic: only when it is raining or snowing" }),
       el("option", { value: "off", text: "Off" }),
-      el("option", { value: "rain", text: "Always show rain (to preview)" }),
-      el("option", { value: "snow", text: "Always show snow (to preview)" })
+      el("option", { value: "rain-light", text: "Preview: light rain" }),
+      el("option", { value: "rain", text: "Preview: steady rain" }),
+      el("option", { value: "rain-heavy", text: "Preview: heavy rain" }),
+      el("option", { value: "storm", text: "Preview: thunderstorm" }),
+      el("option", { value: "snow-light", text: "Preview: light snow" }),
+      el("option", { value: "snow", text: "Preview: steady snow" }),
+      el("option", { value: "snow-heavy", text: "Preview: heavy snow" })
     ]);
     fx.value = fxc.mode || "auto";
     var stars = el("input", { type: "checkbox" }); stars.checked = t.stars !== false;
@@ -375,7 +380,7 @@
       field("Corner roundness", rad),
       el("div", { class: "switch" }, [el("span", { text: "Stars in the background" }), stars]),
       field("Rain and snow in the background", fx),
-      el("p", { class: "hint", text: "Automatic follows the real weather for Wildwood, or for the Weather tile's location if there is one. Pick rain or snow to see how each looks." })
+      el("p", { class: "hint", text: "Automatic follows the real weather for Wildwood, or for the Weather tile's location if there is one. The preview choices show each kind until you switch back to Automatic." })
     ]));
     var logoIn = el("input", { type: "file", accept: "image/jpeg,image/png,image/webp", id: "logoPick", onchange: function (e) {
       var f = e.target.files[0]; if (!f) return;
